@@ -1,0 +1,24 @@
+{
+  "name": "orcsntrolls:blackstone/mt_side_parapet_vert_pool",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 2,
+      "element": {
+        "location": "orcsntrolls:blackstone_mt_side_parapet_only",
+        "processors": "minecraft:empty",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "location": "orcsntrolls:blackstone_mt_side_parapet_tower1",
+        "processors": "minecraft:empty",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    }
+  ]
+}

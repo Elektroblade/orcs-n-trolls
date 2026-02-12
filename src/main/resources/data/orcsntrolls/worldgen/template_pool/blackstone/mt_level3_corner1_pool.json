@@ -1,0 +1,15 @@
+{
+  "name": "orcsntrolls:blackstone/mt_level3_corner1_pool",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "location": "orcsntrolls:blackstone_mt_level3_corner1",
+        "processors": "minecraft:empty",
+        "projection": "rigid",
+        "element_type": "minecraft:single_pool_element"
+      }
+    }
+  ]
+}

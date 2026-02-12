@@ -1,0 +1,23 @@
+{
+	"required": true,
+	"package": "net.elektrosonikai.orcsntrolls.mixin",
+	"compatibilityLevel": "JAVA_17",
+	"mixins": [
+		"ExampleMixin",
+		"TrunkPlacerTypeInvoker",
+		"FoliagePlacerTypeInvoker",
+		"EnchantmentMaxLevelMixin",
+		"EnchantmentHelperMixin",
+		"BowItemMixin",
+		"ProjectileDamageMixin",
+		"TridentEntityMixin",
+		"AnvilScreenHandlerMixin",
+		"EnchantCommandMixin",
+		"LuckEnchantmentMixin",
+		"MurynstilItemTooltipMixin",
+		"MurynstilItemStackMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

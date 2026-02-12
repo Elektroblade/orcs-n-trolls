@@ -1,0 +1,62 @@
+{
+  "item.orcsntrolls.metal_detector": "Metal Detector",
+
+  "item.orcsntrolls.tomato": "Tomato",
+  "item.orcsntrolls.coal_briquette": "Coal Briquette",
+
+  "item.orcsntrolls.tomato_seeds": "Tomato Seeds",
+
+  "item.orcsntrolls.corn": "Corn",
+  "item.orcsntrolls.corn_seeds": "Corn Seeds",
+
+  "item.orcsntrolls.bar_brawl_music_disc": "Bar Brawl Music Disc",
+  "item.orcsntrolls.bar_brawl_music_disc.desc": "Bryan Tech - Bar Brawl (CC0)",
+
+  "item.orcsntrolls.porcupine_spawn_egg": "Porcupine Spawn Egg",
+  "item.orcsntrolls.orc_soldier_1_spawn_egg": "Orc Soldier Spawn Egg",
+  "item.orcsntrolls.uruk_isen_1_spawn_egg": "Uruk Isen Spawn Egg",
+  "item.orcsntrolls.cave_troll_1_spawn_egg": "Cave Troll Spawn Egg",
+  "item.orcsntrolls.gorthir_spawn_egg": "Gorthir Spawn Egg",
+
+  "item.orcsntrolls.murynstil_ingot": "Murynstil Ingot",
+  "item.orcsntrolls.murynstil_pickaxe": "Murynstil Pickaxe",
+  "item.orcsntrolls.murynstil_axe": "Murynstil Axe",
+  "item.orcsntrolls.murynstil_shovel": "Murynstil Shovel",
+  "item.orcsntrolls.murynstil_hoe": "Murynstil Hoe",
+  "item.orcsntrolls.murynstil_sword": "Murynstil Sword",
+  "item.orcsntrolls.murynstil_bow": "Murynstil Bow",
+  "item.orcsntrolls.murynstil_crossbow": "Murynstil Crossbow",
+  "item.orcsntrolls.murynstil_trident": "Murynstil Trident",
+  "item.orcsntrolls.murynstil_helmet": "Murynstil Helmet",
+  "item.orcsntrolls.murynstil_chestplate": "Murynstil Chestplate",
+  "item.orcsntrolls.murynstil_leggings": "Murynstil Leggings",
+  "item.orcsntrolls.murynstil_boots": "Murynstil Boots",
+  "item.orcsntrolls.murynstil_upgrade_smithing_template": "Murynstil Upgrade",
+
+  "item.orcsntrolls.murynstil_upgrade.applies_to": "Netherite Equipment, Ranged Weapons",
+  "item.orcsntrolls.murynstil_upgrade.ingredients": "Murynstil Ingot",
+  "upgrade.orcsntrolls.murynstil_upgrade": "Murynstil Upgrade",
+  "item.orcsntrolls.murynstil_upgrade.base_slot_description": "Add netherite armor, weapon, or tool, or a ranged weapon",
+  "item.orcsntrolls.murynstil_upgrade.additions_slot_description": "Add Murynstil Ingot",
+
+
+  "entity.orcsntrolls.gorthir": "Chief Lieutenant Gorthir",
+  "entity.orcsntrolls.cave_troll_1": "Cave Troll",
+  "entity.orcsntrolls.orc_soldier_1": "Orc Soldier",
+  "entity.orcsntrolls.uruk_isen_1": "Uruk Isen",
+
+
+  "item.orcsntrolls.dice": "Dice",
+
+  "block.orcsntrolls.sound_block": "Sound Block",
+
+  "block.orcsntrolls.dahlia": "Dahlia",
+
+  "entity.minecraft.villager.sound_master": "Soundmaster",
+
+  "tooltip.orcsntrolls.metal_detector.tooltip": "Finds valuables underground",
+
+  "sounds.orcsntrolls.metal_detector_found_ore": "Metal Detector Jingle",
+
+  "itemgroup.ruby": "Ruby Tutorial Group"
+}

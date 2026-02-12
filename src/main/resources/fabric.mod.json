@@ -1,0 +1,44 @@
+{
+	"schemaVersion": 1,
+	"id": "orcsntrolls",
+	"version": "${version}",
+	"name": "Orcs 'N' Trolls",
+	"description": "This is a high fantasy mod made by Elektrosonikai :)",
+	"authors": [
+		"Elektrosonikai"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/FabricMC/fabric-example-mod"
+	},
+	"license": "MIT",
+	"icon": "assets/orcsntrolls/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+          "net.elektrosonikai.orcsntrolls.OrcsNTrolls"
+		],
+		"client": [
+			"net.elektrosonikai.orcsntrolls.OrcsNTrollsClient"
+		],
+		"fabric-datagen": [
+			"net.elektrosonikai.orcsntrolls.OrcsNTrollsDataGenerator"
+		]
+	},
+	"mixins": [
+		"orcsntrolls.mixins.json",
+		{
+			"config": "orcsntolls.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.14.21",
+		"minecraft": "~1.20.1",
+		"java": ">=17",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"another-mod": "*"
+	}
+}

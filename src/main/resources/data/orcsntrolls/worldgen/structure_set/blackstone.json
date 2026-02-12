@@ -1,0 +1,16 @@
+{
+
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 345542358,
+    "spacing": 8,
+    "separation": 5,
+    "spread_type": "triangular"
+  },
+  "structures": [
+    {
+      "structure": "orcsntrolls:blackstone",
+      "weight": 1
+    }
+  ]
+}

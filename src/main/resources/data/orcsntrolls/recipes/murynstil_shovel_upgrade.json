@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "orcsntrolls:murynstil_upgrade_smithing_template"
+  },
+  "base": {
+    "item": "minecraft:netherite_shovel"
+  },
+  "addition": {
+    "item": "orcsntrolls:murynstil_ingot"
+  },
+  "result": {
+    "item": "orcsntrolls:murynstil_shovel"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "package": "net.elektrosonikai.orcsntrolls.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "client.ItemRendererAccessor",
+    "client.ModelLoaderMixin",
+    "client.ArmorFeatureRendererMixin",
+    "client.MurynstilItemRendererMixin",
+    "client.ElytraFeatureRendererMixin",
+    "client.MurynstilTridentRendererMixin",
+    "client.BufferBuilderStorageMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
