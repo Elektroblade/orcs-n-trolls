@@ -16,11 +16,12 @@ Times are in Blockbench format, `m:ss:cc`, so `0:00:35` is 0.35 s. One tick is 0
 | 0:00:60 | 12 | The last sparks appear, at the very tips. |
 | 0:00:70 | 14 | The first sparks reach his left hand. |
 | 0:00:80 | 16 | Every spark has arrived. |
-| 0:00:90 | 18 | The laser fires. The halo appears in front of his left hand. |
+| 0:00:90 | 18 | The laser fires. The halo appears in front of his left hand, and 13 sparks fly out of it. |
 | 0:01:00 | 20 | The hand fire has been shrinking into his palm since 0:00:90. |
 | 0:01:05 | 21 | The hand fire is gone. |
 | 0:01:20 | 24 | The halo is gone. |
 | 0:01:65 | 33 | The animation ends. |
+| about 0:01:20 to 0:01:75 | 24 to 35 | The 13 sparks finish fading away, one by one. |
 
 ## Requirements
 
@@ -38,6 +39,7 @@ Times are in Blockbench format, `m:ss:cc`, so `0:00:35` is 0.35 s. One tick is 0
 ### Sparks
 
 - Each spark is a single pixel travelling along the surface of his body to his left hand.
+- Sparks spiral around his body for a 3D feel. Each one curls by a random amount and direction, up to about one full turn.
 - The first wave is 3 white sparks, from the left shoulder.
 - Origins move outward with each wave, towards the tips of both legs, the right hand and the top points of his crown. The last sparks start at the very tips, at 0:00:60.
 - Origins move outward at a uniform rate, set by whichever tip is furthest away. Some noise keeps the sparks from travelling in clumps.
@@ -59,6 +61,15 @@ Times are in Blockbench format, `m:ss:cc`, so `0:00:35` is 0.35 s. One tick is 0
 
 - A separate mesh in front of the left hand, from 0:00:90 to 0:01:20.
 - It is a bloom around the blast, so the laser appears to come out of his body.
+- It has slightly erratic flares sticking out near its centre.
+- Its image is `gorthir_laser_halo_50pc`, half the width and height of the first version. At his hand it is also drawn half as large, so the pixels keep their size.
+
+### Burst
+
+- 13 single-pixel sparks fly out of his left hand in all directions when the laser appears.
+- Each one flies 0.65 to 1.5 blocks, at about 2 blocks per second.
+- Their colours start from various bright colours of the star, and end 50% darker.
+- They start solid and fade away completely by the end.
 
 ### Laser
 
@@ -68,6 +79,7 @@ Times are in Blockbench format, `m:ss:cc`, so `0:00:35` is 0.35 s. One tick is 0
 - It must not pass through a mob without hitting it, even one running towards it.
 - It uses the brighter half of the star's colours, both as its palette and as the noise its texture follows.
 - Its texture is animated like coals at the bottom of a real fire: the brightest parts fade and revive over time.
+- Its front has a flare with the same image as the halo, drawn at the size the first version had.
 - It stops at the first block or entity it hits and explodes. The explosion is like the one when Gorthir spawns, but weaker. His is power `5.0F` with fire, and the laser's is `2.0F` with fire.
 - A direct hit also deals its own damage: whatever his melee deals, plus 2.
 - The direct hit must not protect the target from the explosion, or the explosion from the direct hit.
@@ -259,6 +271,7 @@ Explosion and direct hit together, from the lowest to the highest direct hit rol
 
 - The laser extends `ThrownEntity`, because `ProjectileEntity` has no public constructor. It still uses its own movement.
 - His body finishes turning at tick 14, not 18, so that clients have caught up when the laser fires.
+- The distances in the spark waves table say where sparks start, not how far they travel. Curling makes a route up to about 80 pixels long, so sparks move faster than the table says.
 - The wither's shooting sound was added when the laser fires. The requirements do not mention sound.
 
 ## Decisions
@@ -271,4 +284,5 @@ Explosion and direct hit together, from the lowest to the highest direct hit rol
 | How far does the laser go? | 128 blocks, then it disappears without exploding |
 | Does a direct hit do its own damage? | Yes: melee damage plus 2, in full alongside the explosion |
 | How strong is the explosion? | Power 2 (first planned as 4) |
+| How do sparks travel? | In mixed spirals around his body, not in straight lines |
 | Does the forearm tilt? | No. Only the laser does. |

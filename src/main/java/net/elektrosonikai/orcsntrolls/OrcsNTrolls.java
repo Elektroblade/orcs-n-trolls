@@ -13,6 +13,7 @@ import net.elektrosonikai.orcsntrolls.block.ModBlocks;
 import net.elektrosonikai.orcsntrolls.block.entity.ModBlockEntities;
 import net.elektrosonikai.orcsntrolls.entity.ModEntities;
 import net.elektrosonikai.orcsntrolls.item.ModItems;
+import net.elektrosonikai.orcsntrolls.particle.ModParticles;
 import net.elektrosonikai.orcsntrolls.recipe.ModRecipes;
 import net.elektrosonikai.orcsntrolls.sound.ModSounds;
 import net.elektrosonikai.orcsntrolls.util.ModCustomTrades;
@@ -95,6 +96,7 @@ public class OrcsNTrolls implements ModInitializer {
 
 		ModVillagers.registerVillagers();
 		ModSounds.registerSounds();
+		ModParticles.registerParticles();
 
 		ModBlockEntities.registerBlockEntities();
 

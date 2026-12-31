@@ -121,15 +121,21 @@ collision do not apply. `ProjectileEntity` itself cannot be extended, because it
 | --- | --- |
 | `GorthirSpark1Feature` | A `FeatureRenderer` that draws the sparks, hand fire and halo |
 | `Spark1Sparks` | When each spark starts and arrives, and its colour |
-| `Spark1Paths` | Routes along his body, as points relative to bones. **Keep these in step with `GorthirModel`.** |
+| `Spark1Paths` | Creates the routes, as spirals around his limbs and torso. Points are relative to bones. **Keep these in step with `GorthirModel`.** |
+| `Spark1Route` | One finished route, and where a spark is on it |
 | `Spark1Palette` | Colours from the reference image |
 | `GlowQuads` | Draws full-bright quads and boxes. Use it for other glowing effects. |
+| `GorthirSparkParticle` | One spark of the burst when the laser appears. The type is in `particle.ModParticles`. |
 | `GorthirLaserRenderer` | The beam, a softer shell around it, and a glow at its tip |
 
+- The burst is 13 vanilla particles, spawned by `GorthirLaserEntity.onSpawnPacket`. They are particles because they can outlast the animation, and must not follow his arm when it moves back. Their colour and opacity change every frame, because a flight only lasts 6 to 17 ticks. The packet also arrives when a laser in flight comes into range, so it only bursts near its owner.
+- The halo at his hand and the flare at the front of the laser share `gorthir_laser_halo_50pc` (16 × 16). The flare is drawn larger, so its pixels look bigger. `gorthir_laser_halo` is the 32 × 32 original and is no longer used.
 - Everything is timed by `spark1AnimationState`, so it cannot drift from the animation.
 - The sparks are random, but seeded per attack by `GorthirAnimations.getAttackSeed`, so they stay the same from frame to frame.
+- A route has two lengths. The one along his body, without curls, decides where a wave starts. The one including curls decides how fast a spark moves.
+- Sparks only move onto and off his torso at the front or back, and pass his sides below the arms, because his arms and head are in the way elsewhere. 30,000 random routes were traced against the resting model, and none went inside him.
 - All of it uses `RenderLayer.getEntityTranslucentEmissive`. That layer still shades by direction, so `GlowQuads` always passes a normal that points up.
-- Textures: `spark`, `gorthir_hand_fire` (16 frames), `gorthir_laser` (16 frames) and `gorthir_laser_halo`. They were generated from the palette, not copied from the reference image.
+- Textures: `spark`, `gorthir_hand_fire` (16 frames), `gorthir_laser` (16 frames) and `gorthir_laser_halo_50pc`. They were generated from the palette, not copied from the reference image.
 
 ## Other behaviour
 

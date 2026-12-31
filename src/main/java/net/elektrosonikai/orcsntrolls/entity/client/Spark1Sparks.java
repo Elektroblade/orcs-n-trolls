@@ -18,10 +18,13 @@ final class Spark1Sparks {
     static final float LAST_ARRIVAL = 16;               // 0:00:80
 
     private static final int SPARKS_PER_LIMB = 2;
-    private static final float ORIGIN_NOISE = 3;        // pixels
+    // How far from his hand sparks start, in pixels along his body: at his shoulder at first, up to his right foot
+    private static final float NEAREST_ORIGIN = 17;
+    private static final float FURTHEST_ORIGIN = 56;
+    private static final float ORIGIN_NOISE = 3;
     private static final float HALF_SIZE = 0.5F / 16;   // sparks are one pixel wide
 
-    private record Spark(Spark1Paths.Path path, float distance, float start, float arrival,
+    private record Spark(Spark1Route route, float distance, float start, float arrival,
                          int startColor, float endBrightness) {
     }
 
@@ -34,35 +37,32 @@ final class Spark1Sparks {
         for (int wave = FIRST_WAVE; wave <= LAST_WAVE; wave++) {
             if (wave == FIRST_WAVE) {
                 for (int i = 0; i < 3; i++) {
-                    this.add(random, wave, Origin.SHOULDER_LEFT, 0, i - 1);
+                    this.add(random, wave, Origin.SHOULDER_LEFT, 0);
                 }
                 continue;
             }
             for (Origin limb : new Origin[]{Origin.HAND_RIGHT, Origin.FOOT_LEFT, Origin.FOOT_RIGHT}) {
                 for (int i = 0; i < SPARKS_PER_LIMB; i++) {
-                    this.add(random, wave, limb, 0, random.nextFloat() * 2 - 1);
+                    this.add(random, wave, limb, 0);
                 }
             }
             for (int point = 0; point < Spark1Paths.CROWN_POINTS; point++) {
-                this.add(random, wave, Origin.CROWN, point, random.nextFloat() * 2 - 1);
+                this.add(random, wave, Origin.CROWN, point);
             }
         }
     }
 
-    private void add(Random random, int wave, Origin origin, int crownPoint, float lane) {
-        // The first wave crosses the front, where it can be seen. Later ones use both sides of his body.
-        boolean back = wave > FIRST_WAVE && random.nextBoolean();
-        Spark1Paths.Path path = Spark1Paths.create(origin, crownPoint, lane, back);
+    private void add(Random random, int wave, Origin origin, int crownPoint) {
+        Spark1Route route = Spark1Paths.create(origin, crownPoint, random);
         float progress = (wave - FIRST_WAVE) / (float) (LAST_WAVE - FIRST_WAVE);
 
         // Every wave starts the same distance further out, until the last one starts at the very tips
-        float shoulder = Spark1Paths.create(Origin.SHOULDER_LEFT, 0, 0, false).getLength();
-        float furthest = Spark1Paths.create(Origin.FOOT_RIGHT, 0, 0, false).getLength();
-        float distance = path.getLength();
+        float bodyDistance = route.getBodyLength();
         if (wave > FIRST_WAVE && wave < LAST_WAVE) {
             float noise = (random.nextFloat() * 2 - 1) * ORIGIN_NOISE;
-            distance = Math.min(distance, shoulder + (furthest - shoulder) * progress + noise);
+            bodyDistance = Math.min(bodyDistance, NEAREST_ORIGIN + (FURTHEST_ORIGIN - NEAREST_ORIGIN) * progress + noise);
         }
+        float distance = route.getTravelLength(bodyDistance);
 
         float start = wave == FIRST_WAVE || wave == LAST_WAVE ? wave : wave + random.nextFloat() * 0.6F;
         float arrival = wave == FIRST_WAVE
@@ -76,7 +76,7 @@ final class Spark1Sparks {
         // Later sparks are more powerful, and lose less of their brightness on the way
         float endBrightness = Spark1Palette.DARK_RED
                 + (Spark1Palette.BRIGHT_YELLOW - Spark1Palette.DARK_RED) * progress;
-        this.sparks.add(new Spark(path, distance, start, arrival, startColor, endBrightness));
+        this.sparks.add(new Spark(route, distance, start, arrival, startColor, endBrightness));
     }
 
     void render(GlowQuads quads, Map<Spark1Paths.Bone, Matrix4f> pose, float time) {
@@ -85,7 +85,7 @@ final class Spark1Sparks {
                 continue;
             }
             float progress = (time - spark.start) / (spark.arrival - spark.start);
-            Spark1Paths.Path.Position position = spark.path.getPosition(spark.distance * (1 - progress), pose);
+            Spark1Route.Position position = spark.route.getPosition(spark.distance * (1 - progress), pose);
 
             float brightness = 1 + (spark.endBrightness - 1) * progress;
             // The random tint fades out as the spark starts to follow the palette

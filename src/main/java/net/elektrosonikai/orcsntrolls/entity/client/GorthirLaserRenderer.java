@@ -18,12 +18,12 @@ import org.joml.Vector3f;
 @Environment(EnvType.CLIENT)
 public class GorthirLaserRenderer extends EntityRenderer<GorthirLaserEntity> {
     private static final Identifier BEAM_TEXTURE = GorthirSpark1Feature.texture("gorthir_laser");
-    private static final Identifier GLOW_TEXTURE = GorthirSpark1Feature.texture("gorthir_laser_halo");
     private static final int BEAM_FRAMES = 16;
     private static final float TICKS_PER_FRAME = 1.5F;
     private static final double BEAM_LENGTH = 3.0;
     private static final float CORE_HALF_WIDTH = 0.125F; // the texture is 4 x 48 pixels, so its pixels come out square
     private static final float SHELL_HALF_WIDTH = 0.19F;
+    private static final float GLOW_RADIUS = 0.45F; // the flare at the front, which uses the same image as the halo
 
     public GorthirLaserRenderer(EntityRendererFactory.Context context) {
         super(context);
@@ -61,8 +61,8 @@ public class GorthirLaserRenderer extends EntityRenderer<GorthirLaserEntity> {
         beam.color(Spark1Palette.WHITE, 0.35F)
                 .sides(center, new Vector3f(x).mul(SHELL_HALF_WIDTH), along, new Vector3f(z).mul(SHELL_HALF_WIDTH));
 
-        GlowQuads glow = new GlowQuads(vertexConsumers.getBuffer(RenderLayer.getEntityTranslucentEmissive(GLOW_TEXTURE)), up);
-        glow.color(Spark1Palette.WHITE, 0.8F).quad(head, new Vector3f(0.45F, 0, 0), new Vector3f(0, 0.45F, 0));
+        GlowQuads glow = new GlowQuads(vertexConsumers.getBuffer(RenderLayer.getEntityTranslucentEmissive(GorthirSpark1Feature.HALO_TEXTURE)), up);
+        glow.color(Spark1Palette.WHITE, 0.8F).quad(head, new Vector3f(GLOW_RADIUS, 0, 0), new Vector3f(0, GLOW_RADIUS, 0));
 
         super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
     }

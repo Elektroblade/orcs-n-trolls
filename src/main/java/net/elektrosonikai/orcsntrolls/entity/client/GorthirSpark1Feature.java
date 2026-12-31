@@ -26,7 +26,7 @@ import java.util.Map;
 public class GorthirSpark1Feature extends FeatureRenderer<GorthirEntity, GorthirModel<GorthirEntity>> {
     private static final Identifier SPARK_TEXTURE = texture("spark");
     private static final Identifier FIRE_TEXTURE = texture("gorthir_hand_fire");
-    private static final Identifier HALO_TEXTURE = texture("gorthir_laser_halo");
+    static final Identifier HALO_TEXTURE = texture("gorthir_laser_halo_50pc");
     private static final int FIRE_FRAMES = 16;
 
     // Animation ticks, see docs/design/gorthir-spark1.md
@@ -138,7 +138,7 @@ public class GorthirSpark1Feature extends FeatureRenderer<GorthirEntity, Gorthir
         float fade = (1 - progress) * (1 - progress * 0.4F);
         Vector3f center = Spark1Paths.transform(forearm, 0, 13, 0);
         for (int layer = 0; layer < 2; layer++) {
-            float radius = layer == 0 ? 0.75F + 0.9F * progress : 0.45F + 0.2F * progress;
+            float radius = layer == 0 ? 0.375F + 0.45F * progress : 0.225F + 0.1F * progress;
             float angle = layer == 0 ? time * 0.05F : 1 - time * 0.12F;
             float cos = MathHelper.cos(angle) * radius;
             float sin = MathHelper.sin(angle) * radius;

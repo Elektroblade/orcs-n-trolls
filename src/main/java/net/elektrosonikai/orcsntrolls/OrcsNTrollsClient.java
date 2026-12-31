@@ -6,11 +6,13 @@ import net.elektrosonikai.orcsntrolls.entity.inventory.CaveTroll1Screen;
 import net.elektrosonikai.orcsntrolls.entity.inventory.ModScreenHandlers;
 import net.elektrosonikai.orcsntrolls.item.ModItems;
 import net.elektrosonikai.orcsntrolls.item.client.MurynstilArmorRenderer;
+import net.elektrosonikai.orcsntrolls.particle.ModParticles;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
@@ -58,6 +60,7 @@ public class OrcsNTrollsClient implements ClientModInitializer {
         EntityModelLayerRegistry.registerModelLayer(ModModelLayers.GORTHIR, GorthirModel::getTexturedModelData);
         EntityRendererRegistry.register(ModEntities.GORTHIR, GorthirRenderer::new);
         EntityRendererRegistry.register(ModEntities.GORTHIR_LASER, GorthirLaserRenderer::new);
+        ParticleFactoryRegistry.getInstance().register(ModParticles.GORTHIR_SPARK, GorthirSparkParticle.Factory::new);
         System.out.println("Registering Flaming Eye...");
         try {
             LOGGER.info("Registering FlameWheel renderer...");

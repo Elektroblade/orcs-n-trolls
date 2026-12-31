@@ -2,6 +2,7 @@ package net.elektrosonikai.orcsntrolls.entity.custom;
 
 import net.elektrosonikai.orcsntrolls.entity.ModDamageTypes;
 import net.elektrosonikai.orcsntrolls.entity.ModEntities;
+import net.elektrosonikai.orcsntrolls.particle.ModParticles;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.projectile.thrown.ThrownEntity;
@@ -33,6 +34,9 @@ public class GorthirLaserEntity extends ThrownEntity {
     private static final double HIT_MARGIN = 0.3;     // the same as vanilla projectiles
     private static final double WATCH_DISTANCE = 6.0; // mobs this close to the path have their movement tracked
     private static final double MAX_MOB_STEP = 6.0;   // further than this in one tick is a teleport, not movement
+
+    private static final int BURST_SPARKS = 13;
+    private static final double BURST_SPEED = 2.0 / 20; // 2 blocks per second
 
     private final Map<Integer, Vec3d> lastMobPositions = new HashMap<>();
     private double distanceTravelled;
@@ -187,6 +191,28 @@ public class GorthirLaserEntity extends ThrownEntity {
         super.onSpawnPacket(packet);
         this.spawnPos = this.getPos();
         this.setVelocity(packet.getVelocityX(), packet.getVelocityY(), packet.getVelocityZ());
+
+        // Clients also get this packet when a laser already in flight comes into range, far from the hand
+        Entity owner = this.getOwner();
+        if (owner != null && owner.squaredDistanceTo(this) < 4 * 4) {
+            this.spawnBurst();
+        }
+    }
+
+    /** Sparks that fly out of his hand in all directions. They are spread evenly over a sphere, with some noise. */
+    private void spawnBurst() {
+        double turn = this.random.nextDouble() * Math.PI * 2;
+        for (int i = 0; i < BURST_SPARKS; i++) {
+            double y = 1 - 2 * (i + 0.5) / BURST_SPARKS;
+            double angle = turn + i * Math.PI * (3 - Math.sqrt(5)); // the golden angle keeps neighbours apart
+            double radius = Math.sqrt(1 - y * y);
+            Vec3d velocity = new Vec3d(Math.cos(angle) * radius, y, Math.sin(angle) * radius)
+                    .addRandom(this.random, 0.35F)
+                    .normalize()
+                    .multiply(BURST_SPEED * (0.9 + this.random.nextDouble() * 0.2));
+            this.getWorld().addParticle(ModParticles.GORTHIR_SPARK, true,
+                    this.spawnPos.x, this.spawnPos.y, this.spawnPos.z, velocity.x, velocity.y, velocity.z);
+        }
     }
 
     @Override

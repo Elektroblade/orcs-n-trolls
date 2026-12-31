@@ -18,7 +18,7 @@ server. See [known-issues.md](known-issues.md#cave-troll).
 
 | Package | Contents |
 | --- | --- |
-| `block`, `item`, `sound`, `villager`, `recipe` | `Mod*` registry classes, with implementations in `custom` |
+| `block`, `item`, `sound`, `particle`, `villager`, `recipe` | `Mod*` registry classes, with implementations in `custom` |
 | `block.entity` | `ImplementedInventory` and an empty `ModBlockEntities`. Nothing uses either. |
 | `entity` | `ModEntities`, `ModMemoryTypes` |
 | `entity.custom` | Entity classes |

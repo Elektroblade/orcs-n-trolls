@@ -17,6 +17,7 @@ the same way everywhere, and add a row when you use something not listed.
 | `SinglePartEntityModel`, `MobEntityRenderer` | All mob models and renderers |
 | `EntityRenderer` | `FlameWheelRenderer`, `GorthirLaserRenderer` |
 | `FeatureRenderer` | `GorthirSpark1Feature` |
+| `SpriteBillboardParticle` | `GorthirSparkParticle` |
 | `MeleeAttackGoal` | `PorcupineAttackGoal`, `OrcSoldier1AttackGoal` (unused) |
 | `Goal` | `CaveTroll1BegGoal`, `GorthirSpark1Goal` |
 | `MultiTickTask` | `CaveTroll1BegTask` (unused) |
@@ -65,6 +66,7 @@ Used directly, without a subclass: `FlowerBlock`, `FlowerPotBlock`, `AliasedBloc
 | Job | Vanilla source | Used by |
 | --- | --- | --- |
 | Glowing shapes | `RenderLayer.getEntityTranslucentEmissive` | Flaming eye, and `GlowQuads` for `spark1` |
+| Loose sparks | `World.addParticle` with a custom particle type | The burst of `spark1` |
 | Effects attached to a mob's bones | `ModelPart.rotate` along the bones | `Spark1Paths` |
 | Glint | `RenderLayer.of` with the settings of vanilla's glint layers | `MurynstilRenderLayers` |
 | Armour on the body | Player armour models, `RenderLayer.getArmorCutoutNoCull` | `MurynstilArmorRenderer` |
@@ -81,6 +83,7 @@ Used directly, without a subclass: `FlowerBlock`, `FlowerPotBlock`, `AliasedBloc
 | --- | --- |
 | `FabricEntityTypeBuilder`, `FabricDefaultAttributeRegistry` | Entity types and attributes |
 | `EntityRendererRegistry`, `EntityModelLayerRegistry`, `ArmorRenderer` | Rendering |
+| `FabricParticleTypes`, `ParticleFactoryRegistry` | The spark particle |
 | `FabricItemSettings`, `FabricBlockSettings`, `BlockRenderLayerMap` | Items and blocks |
 | `ServerPlayNetworking`, `ClientPlayNetworking`, `PacketByteBufs` | Troll screen packets |
 | `ExtendedScreenHandlerFactory`, `ExtendedScreenHandlerType`, `ScreenRegistry` (deprecated) | Troll screen |
