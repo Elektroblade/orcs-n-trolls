@@ -128,7 +128,7 @@ collision do not apply. `ProjectileEntity` itself cannot be extended, because it
 | `GorthirSparkParticle` | One spark of the burst when the laser appears. The type is in `particle.ModParticles`. |
 | `GorthirLaserRenderer` | The beam, a softer shell around it, and a glow at its tip |
 
-- The burst is 13 vanilla particles, spawned by `GorthirLaserEntity.onSpawnPacket`. They are particles because they can outlast the animation, and must not follow his arm when it moves back. Their colour and opacity change every frame, because a flight only lasts 6 to 17 ticks. The packet also arrives when a laser in flight comes into range, so it only bursts near its owner.
+- The burst is 13 vanilla particles, spawned by `GorthirLaserEntity.onSpawnPacket`. They are particles because they fly through the world on their own and must not follow his arm. `BURST_SPEED` is half the laser's `SPEED`. Their colour and opacity change every frame, because a flight only lasts 3 to 7 ticks. The packet also arrives when a laser in flight comes into range, so it only bursts near its owner.
 - The halo at his hand and the flare at the front of the laser share `gorthir_laser_halo_50pc` (16 × 16). The flare is drawn larger, so its pixels look bigger. `gorthir_laser_halo` is the 32 × 32 original and is no longer used.
 - Everything is timed by `spark1AnimationState`, so it cannot drift from the animation.
 - The sparks are random, but seeded per attack by `GorthirAnimations.getAttackSeed`, so they stay the same from frame to frame.

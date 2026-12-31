@@ -21,7 +21,7 @@ Times are in Blockbench format, `m:ss:cc`, so `0:00:35` is 0.35 s. One tick is 0
 | 0:01:05 | 21 | The hand fire is gone. |
 | 0:01:20 | 24 | The halo is gone. |
 | 0:01:65 | 33 | The animation ends. |
-| about 0:01:20 to 0:01:75 | 24 to 35 | The 13 sparks finish fading away, one by one. |
+| about 0:01:05 to 0:01:25 | 21 to 25 | The 13 sparks finish fading away, one by one. |
 
 ## Requirements
 
@@ -67,9 +67,9 @@ Times are in Blockbench format, `m:ss:cc`, so `0:00:35` is 0.35 s. One tick is 0
 ### Burst
 
 - 13 single-pixel sparks fly out of his left hand in all directions when the laser appears.
-- Each one flies 0.65 to 1.5 blocks, at about 2 blocks per second.
+- Each one flies 3 to 6 blocks, at about 1 block per tick. That is half the speed of the laser.
 - Their colours start from various bright colours of the star, and end 50% darker.
-- They start solid and fade away completely by the end.
+- They start solid and fade away completely by the end. Colour and opacity change evenly over the whole flight.
 
 ### Laser
 

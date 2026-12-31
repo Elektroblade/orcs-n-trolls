@@ -36,7 +36,7 @@ public class GorthirLaserEntity extends ThrownEntity {
     private static final double MAX_MOB_STEP = 6.0;   // further than this in one tick is a teleport, not movement
 
     private static final int BURST_SPARKS = 13;
-    private static final double BURST_SPEED = 2.0 / 20; // 2 blocks per second
+    private static final double BURST_SPEED = SPEED / 2;
 
     private final Map<Integer, Vec3d> lastMobPositions = new HashMap<>();
     private double distanceTravelled;

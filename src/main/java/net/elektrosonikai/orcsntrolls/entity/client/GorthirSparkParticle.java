@@ -17,8 +17,8 @@ import net.minecraft.util.math.MathHelper;
 /** A glowing spark, one pixel wide, that flies in a straight line while it darkens and fades away. */
 @Environment(EnvType.CLIENT)
 public class GorthirSparkParticle extends SpriteBillboardParticle {
-    private static final double MIN_DISTANCE = 0.65; // blocks
-    private static final double MAX_DISTANCE = 1.5;
+    private static final double MIN_DISTANCE = 3.0; // blocks
+    private static final double MAX_DISTANCE = 6.0;
     private static final float MIN_BRIGHTNESS = 0.55F; // from orange to pale yellow, see Spark1Palette
     private static final float MAX_BRIGHTNESS = 0.85F;
     private static final float END_COLOR = 0.5F;     // 50% darker than it started
@@ -47,6 +47,9 @@ public class GorthirSparkParticle extends SpriteBillboardParticle {
         this.startRed = (color >> 16 & 255) / 255.0F;
         this.startGreen = (color >> 8 & 255) / 255.0F;
         this.startBlue = (color & 255) / 255.0F;
+
+        // Vanilla holds new particles still for a tick, which would leave the sparks behind the laser
+        this.tick();
     }
 
     /** Colour and opacity change every frame instead of every tick, because a flight only lasts a few ticks. */
