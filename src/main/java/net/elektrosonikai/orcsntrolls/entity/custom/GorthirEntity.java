@@ -30,6 +30,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.LocalDifficulty;
+import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.util.math.Vec3d;
 
@@ -133,6 +135,9 @@ public class GorthirEntity extends WitherSkeletonEntity {
                     dir = dir.normalize().multiply(0.15);
                     setVelocity(dir);
                 }
+            } else {
+                // No flame wheel entrance (spawn egg, /summon, or reloaded from disk): go straight to combat
+                finishEntrance();
             }
         }
 
@@ -399,6 +404,14 @@ public class GorthirEntity extends WitherSkeletonEntity {
         }
     }
 
+    // Intentionally skips super: the vanilla wither skeleton setup would lower his attack damage to 4 and
+    // give him a stone sword. The flame wheel never calls this, so skipping it keeps every spawn method identical.
+    @Override
+    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason,
+                                 EntityData entityData, NbtCompound entityNbt) {
+        return entityData;
+    }
+
     @Override
     protected void initGoals() {
         if (getBossState() == BossState.COMBAT) {
@@ -554,6 +567,16 @@ public class GorthirEntity extends WitherSkeletonEntity {
 
     public EntityGroup getGroup() {
         return EntityGroup.UNDEAD;
+    }
+
+    // Same as the vanilla Wither: never despawns from distance, only on Peaceful
+    @Override
+    public void checkDespawn() {
+        if (this.getWorld().getDifficulty() == Difficulty.PEACEFUL && this.isDisallowedInPeaceful()) {
+            this.discard();
+        } else {
+            this.despawnCounter = 0;
+        }
     }
 
     protected boolean canStartRiding(Entity entity) {
