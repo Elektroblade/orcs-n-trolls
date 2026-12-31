@@ -30,15 +30,14 @@ Some have a solution written down in [planned-fixes.md](planned-fixes.md).
 
 - **Everyone attacks Gorthir.** Orcs, uruks and cave trolls target every living thing except each other and creepers, so
   they would fight him in his own tower. They also attack the tower's spiders.
-- **Doubled pose after an attack.** Melee animations are never stopped on clients, because the code that stops them
-  checks `isAttacking`, which clients never receive. The last frame is held and added to the idle animation. The orc's and
-  Gorthir's last frames are their resting pose, so it is applied twice: the orc leans too far forward, and Gorthir's elbows
-  bend too far. Uruks and trolls end on a neutral pose and look right.
-- **Idle plays during attacks.** Gorthir's idle animation can restart in the middle of a combo, for the same reason. The orcs' and troll's idle is never stopped at all.
+- **Orcs lean too far forward after an attack.** Their melee animation is never stopped on clients, because the code that
+  stops it checks `isAttacking`, which clients never receive. Its last frame is held and added to the idle animation. Uruks and
+  trolls have the same problem, but end on a neutral pose and look right. Gorthir's was fixed with `GorthirAnimations`.
+- **Idle plays during attacks.** The orcs' and troll's idle animation is never stopped. Gorthir's is fixed.
 
 ## Gorthir
 
-- `spark1AnimationState` and `deathAnimationState` are never started.
+- `deathAnimationState` is never started.
 - `INVUL_TIMER` does not make him invulnerable, because `damage` never checks it. Vanilla `WitherEntity.damage` does.
 - If the world is saved after the eye spawned him but before it disappeared, the eye can stay behind and never spawn him again.
 - He runs away from wolves, and avoids sunlight. Both goals come from vanilla skeletons.

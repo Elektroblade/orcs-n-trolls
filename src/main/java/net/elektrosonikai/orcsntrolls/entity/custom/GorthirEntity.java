@@ -1,7 +1,9 @@
 package net.elektrosonikai.orcsntrolls.entity.custom;
 
 import com.google.common.collect.ImmutableList;
+import net.elektrosonikai.orcsntrolls.entity.ai.GorthirSpark1Goal;
 import net.elektrosonikai.orcsntrolls.entity.ai.MeleeCombo;
+import net.elektrosonikai.orcsntrolls.entity.ai.Spark1Attack;
 import net.elektrosonikai.orcsntrolls.item.ModItems;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.TargetPredicate;
@@ -48,6 +50,7 @@ public class GorthirEntity extends WitherSkeletonEntity {
             DataTracker.registerData(GorthirEntity.class, TrackedDataHandlerRegistry.INTEGER);
 
     private static final int DEFAULT_INVUL_TIMER = 16;
+    private static final byte SPARK1_STATUS = 6; // 4 and 5 are melee1 and melee2
     private static final Predicate<LivingEntity> CAN_ATTACK_PREDICATE;
 
     private final ServerBossBar bossBar;
@@ -63,7 +66,8 @@ public class GorthirEntity extends WitherSkeletonEntity {
     public final MeleeCombo melee2;
     public MeleeCombo activeCombo;
     public int lastComboId = 1;
-    private int idleAnimationCooldown = 0;
+    private final Spark1Attack spark1 = new Spark1Attack(this);
+    public final GorthirAnimations animations = new GorthirAnimations(this);
     public int attackAnimationCooldown = 0;
     private int attackTicks = 0;
     private LivingEntity pendingAttackTarget = null;
@@ -201,12 +205,15 @@ public class GorthirEntity extends WitherSkeletonEntity {
                 this.attackTicks = 0;
                 this.pendingAttackTarget = null;
                 this.movementCooldownTicks = 0;
+            }
+        }
 
-                if (this.getWorld().isClient) {
-                    melee1AnimationState.stop();
-                    melee2AnimationState.stop();
-                    spark1AnimationState.stop();
-                }
+        // ===== SPARK1 =====
+        if (!this.getWorld().isClient) {
+            boolean wasUsingSpark1 = this.spark1.isActive();
+            this.spark1.tick();
+            if (wasUsingSpark1 && !this.spark1.isActive()) {
+                this.isAttacking = false;
             }
         }
 
@@ -218,7 +225,11 @@ public class GorthirEntity extends WitherSkeletonEntity {
         this.setAttacking(this.isAttacking);
 
         if (this.getWorld().isClient()) {
-            updateAnimations();
+            this.animations.tick();
+            if (this.spark1AnimationState.isRunning()) {
+                // Clients otherwise let the body lag behind the head, and his arm would not line up with the laser
+                this.bodyYaw = this.prevBodyYaw + MathHelper.wrapDegrees(this.getYaw() - this.prevBodyYaw);
+            }
         }
     }
 
@@ -286,24 +297,46 @@ public class GorthirEntity extends WitherSkeletonEntity {
     @Override
     public void handleStatus(byte status) {
         if (status == 4) {
-            this.movementCooldownTicks = activeCombo.getTotalTicks();
+            this.movementCooldownTicks = melee1.getTotalTicks();
             this.playSound(getAttackSound(), 1.0F, this.getSoundPitch());
-
-            this.idleAnimationState.stop();
-            this.melee2AnimationState.stop();
-            this.melee1AnimationState.start(this.age);
+            this.animations.startAttack(this.melee1AnimationState, melee1.getTotalTicks());
         }
         else if (status == 5)
         {
-            this.movementCooldownTicks = activeCombo.getTotalTicks();
+            this.movementCooldownTicks = melee2.getTotalTicks();
             this.playSound(getAttackSound(), 1.0F, this.getSoundPitch());
-
-            this.idleAnimationState.stop();
-            this.melee1AnimationState.stop();
-            this.melee2AnimationState.start(this.age);
+            this.animations.startAttack(this.melee2AnimationState, melee2.getTotalTicks());
+        }
+        else if (status == SPARK1_STATUS)
+        {
+            this.animations.startAttack(this.spark1AnimationState, Spark1Attack.TOTAL_TICKS);
         } else {
             super.handleStatus(status);
         }
+    }
+
+    public boolean canStartSpark1() {
+        return !this.isAttacking && this.attackAnimationCooldown <= 0 && this.spark1.isReady();
+    }
+
+    public boolean isUsingSpark1() {
+        return this.spark1.isActive();
+    }
+
+    public void startSpark1(LivingEntity target) {
+        // pendingAttackTarget stays empty, so the melee part of tick() does nothing meanwhile
+        this.isAttacking = true;
+        this.pendingAttackTarget = null;
+        this.attackAnimationCooldown = Spark1Attack.TOTAL_TICKS;
+        this.spark1.start(target);
+        this.getWorld().sendEntityStatus(this, SPARK1_STATUS);
+    }
+
+    /** Turns his whole body at once, not only his head. */
+    public void faceYaw(float yaw) {
+        this.setYaw(yaw);
+        this.bodyYaw = yaw;
+        this.headYaw = yaw;
     }
 
     @Override
@@ -331,18 +364,18 @@ public class GorthirEntity extends WitherSkeletonEntity {
         };
     }
 
-    static boolean applyAttack(GorthirEntity attacker, LivingEntity target) {
-        float f =
-                (float)attacker.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE)
-                        * attacker.getDifficultyDamageMultiplier();
-        float g;
-        if (!attacker.isBaby() && (int)f > 0) {
-            g = f / 2.0F + (float)attacker.getWorld().random.nextInt((int)f);
-        } else {
-            g = f;
+    /** Rolls the damage of one hit. Shared by the melee combos and the laser. */
+    float rollAttackDamage() {
+        float f = (float)this.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE)
+                * this.getDifficultyDamageMultiplier();
+        if (!this.isBaby() && (int)f > 0) {
+            return f / 2.0F + (float)this.getWorld().random.nextInt((int)f);
         }
+        return f;
+    }
 
-        boolean bl = target.damage(attacker.getDamageSources().mobAttack(attacker), g);
+    static boolean applyAttack(GorthirEntity attacker, LivingEntity target) {
+        boolean bl = target.damage(attacker.getDamageSources().mobAttack(attacker), attacker.rollAttackDamage());
         if (bl) {
             attacker.applyDamageEffects(attacker, target);
             if (!attacker.isBaby()) {
@@ -416,6 +449,8 @@ public class GorthirEntity extends WitherSkeletonEntity {
     protected void initGoals() {
         if (getBossState() == BossState.COMBAT) {
             super.initGoals();
+            // Above vanilla's MeleeAttackGoal (4), and above fleeing from wolves and sunlight (3)
+            this.goalSelector.add(2, new GorthirSpark1Goal(this));
         }
     }
 
@@ -445,19 +480,6 @@ public class GorthirEntity extends WitherSkeletonEntity {
         this.setInvulTimer(nbt.getInt("Invul"));
         if (this.hasCustomName()) {
             this.bossBar.setName(this.getDisplayName());
-        }
-    }
-
-    private void updateAnimations() {
-        // IDLE
-        if (!this.isAttacking)
-        {
-            if (this.idleAnimationCooldown <= 0) {
-                this.idleAnimationCooldown = this.random.nextInt(40) + 80;
-                this.idleAnimationState.start(this.age);
-            } else {
-                --this.idleAnimationCooldown;
-            }
         }
     }
 

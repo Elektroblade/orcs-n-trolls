@@ -12,6 +12,7 @@ public class GorthirRenderer extends MobEntityRenderer<GorthirEntity, GorthirMod
 
     public GorthirRenderer(EntityRendererFactory.Context context) {
         super(context, new GorthirModel<>(context.getPart(ModModelLayers.GORTHIR)), 1.2f);
+        this.addFeature(new GorthirSpark1Feature(this));
     }
 
     @Override

@@ -57,6 +57,7 @@ public class OrcsNTrollsClient implements ClientModInitializer {
         System.out.println("Registering Gorthir...");
         EntityModelLayerRegistry.registerModelLayer(ModModelLayers.GORTHIR, GorthirModel::getTexturedModelData);
         EntityRendererRegistry.register(ModEntities.GORTHIR, GorthirRenderer::new);
+        EntityRendererRegistry.register(ModEntities.GORTHIR_LASER, GorthirLaserRenderer::new);
         System.out.println("Registering Flaming Eye...");
         try {
             LOGGER.info("Registering FlameWheel renderer...");

@@ -9,7 +9,6 @@ tested in the game. When a fix is made, remove it here and in the known issues, 
 | [Troll storage](#troll-storage) | Vanilla checked, solution proposed |
 | [Troll screens on a dedicated server](#troll-screens-on-a-dedicated-server) | Cause explained, solution proposed |
 | [Wild trolls](#wild-trolls) | Decided |
-| [Gorthir's animations and spark1](#gorthirs-animations-and-spark1) | Decided |
 
 ## Troll storage
 
@@ -114,31 +113,3 @@ same as `HostileEntity`. Trolls then spawn at light 11 or lower, and grass no lo
 when a mob picks a place to wander to, so they will prefer darker spots.
 
 A `SpawnRestriction` with `ON_GROUND` would also stop them from spawning in mid-air. This is a suggestion, not decided.
-
-## Gorthir's animations and spark1
-
-**Decided:**
-
-- `spark1` does not start while a combo is still running.
-- Starting `spark1` replaces the idle animation, if possible.
-
-**Finding:** replacing it is possible. Vanilla adds up every animation that is running, so the idle has to be stopped, not
-covered. `GORTHIR_SPARK_1` starts and ends with the same arm pose as `GORTHIR_IDLE`, and the bodies differ by half a pixel
-at most, so the switch should not be noticeable.
-
-**Proposed solution on the server:**
-
-- The goal that starts `spark1` checks that `isAttacking` is false and `attackAnimationCooldown` is 0. Both clear on the same tick, when a combo ends.
-- `spark1` sets the same two fields while it runs, so `tryAttack` cannot start a combo during it.
-- The melee part of `tick` must skip `spark1`. Today it would run the last combo's damage ticks for any attack that sets `isAttacking`.
-
-**Proposed solution on clients:**
-
-- When an attack's status byte arrives, stop the idle and every other attack animation, then start the new one.
-- Also store the attack's length in ticks and count it down. While it is above 0, the idle must not restart.
-- At 0, stop the attack animation and start the idle.
-
-The countdown needs no tracked data, which matters because [few ids are free](known-issues.md#possible-crashes). It also
-fixes the doubled pose after `melee1` and `melee2`. The same approach would work for the orcs and trolls.
-
-The rest of the attack is in [the spark1 design](../design/gorthir-spark1.md).

@@ -41,6 +41,11 @@
 
 
   "entity.orcsntrolls.gorthir": "Chief Lieutenant Gorthir",
+  "entity.orcsntrolls.gorthir_laser": "Gorthir's Laser",
+  "death.attack.gorthir_laser": "%1$s was burned through by %2$s",
+  "death.attack.gorthir_laser.item": "%1$s was burned through by %2$s using %3$s",
+  "death.attack.gorthir_laser_explosion": "%1$s was blown apart by %2$s",
+  "death.attack.gorthir_laser_explosion.item": "%1$s was blown apart by %2$s using %3$s",
   "entity.orcsntrolls.cave_troll_1": "Cave Troll",
   "entity.orcsntrolls.orc_soldier_1": "Orc Soldier",
   "entity.orcsntrolls.uruk_isen_1": "Uruk Isen",

@@ -2,7 +2,8 @@
 
 Sparks run along Gorthir's body into his left hand, gather into a red fire, and fire as a laser that explodes on impact.
 
-**State:** the arm animation `GORTHIR_SPARK_1` exists. Nothing else on this page is implemented.
+**State:** built, and tested in a development copy of the game. Not yet played in a normal game, so the look and
+balance may still need adjusting. How it works is described in [the dev page](../dev/gorthir.md#spark1).
 
 Times are in Blockbench format, `m:ss:cc`, so `0:00:35` is 0.35 s. One tick is 0.05 s.
 
@@ -105,7 +106,7 @@ the same technique `FlameWheelRenderer` already uses.
 
 ## Implementation notes
 
-Proposals for when this is built. Each piece is its own class, to stay under 300 lines.
+Written before it was built, and kept for the reasoning. [What was built differently](#what-was-built-differently) comes at the end. Each piece is its own class, to stay under 300 lines.
 
 | Piece | Approach |
 | --- | --- |
@@ -253,6 +254,12 @@ Explosion and direct hit together, from the lowest to the highest direct hit rol
 | Easy | 14.1 to 16.6 | 3.8 to 4.5 | 1.4 to 1.6 |
 | Normal | 27.5 to 39.5 | 9.0 to 14.1 | 3.2 to 5.1 |
 | Hard | 46.1 to 73.1 | 18.2 to 37.1 | 6.6 to 13.3 |
+
+### What was built differently
+
+- The laser extends `ThrownEntity`, because `ProjectileEntity` has no public constructor. It still uses its own movement.
+- His body finishes turning at tick 14, not 18, so that clients have caught up when the laser fires.
+- The wither's shooting sound was added when the laser fires. The requirements do not mention sound.
 
 ## Decisions
 

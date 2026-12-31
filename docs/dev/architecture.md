@@ -61,7 +61,8 @@ Gorthir, the troll and the orcs share one pattern. Use it for new attacks.
 3. `tick` counts `attackTicks` on the server and deals damage on set ticks, if the target is still in range.
 4. The attack ends after its total ticks, and `attackAnimationCooldown` blocks a new one until then.
 
-`isAttacking` is a plain field that is only set on the server. Client code that checks it always sees `false`.
+`isAttacking` is a plain field that is only set on the server. Client code that checks it always sees `false`. To know on
+clients when an attack ends, count its ticks from the status byte, as `GorthirAnimations` does.
 
 `movementCooldownTicks` is counted down but never read, so it does not stop movement. Gorthir stands still because his
 `tick` zeroes his velocity. The orcs and the troll only stop their current path, and can move again during an attack.
@@ -82,7 +83,7 @@ animations in order.
 | Orc soldier | Walk 0.6, idle 3.0, melee 1.0 | |
 | Uruk | Walk 1.0, idle 1.5, melee 1.4 | |
 | Cave troll | Walk 1.6, idle 5.0, melee 2.0, sit 5.0, beg 1.2 | Jump 4.0, land 0.9, mine 0.4 |
-| Gorthir | Walk 1.0, idle 1.3, melee 1 2.95, melee 2 2.5 | Spark 1 1.65, death 1.3 |
+| Gorthir | Walk 1.0, idle 1.3, melee 1 2.95, melee 2 2.5, spark 1 1.65 | Death 1.3 |
 
 The strike keyframes match the damage ticks: 0.45 s for the orc, 0.85 s for the uruk and 1.2 s for the troll.
 

@@ -64,6 +64,19 @@ public class ModEntities {
                     .build()
     );
 
+    public static final EntityType<GorthirLaserEntity> GORTHIR_LASER = Registry.register(
+            Registries.ENTITY_TYPE,
+            new Identifier(OrcsNTrolls.MOD_ID, "gorthir_laser"),
+            FabricEntityTypeBuilder.<GorthirLaserEntity>create(SpawnGroup.MISC, GorthirLaserEntity::new)
+                    .dimensions(EntityDimensions.fixed(0.25f, 0.25f))
+                    .trackRangeBlocks(160) // it flies 128 blocks, away from a player who may be behind Gorthir
+                    .trackedUpdateRate(20)
+                    .fireImmune()
+                    .disableSaving()
+                    .disableSummon()
+                    .build()
+    );
+
     public static void registerModEntities() {
         OrcsNTrolls.LOGGER.info("Registering Entities for " + OrcsNTrolls.MOD_ID);
     }

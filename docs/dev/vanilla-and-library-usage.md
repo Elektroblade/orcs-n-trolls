@@ -12,11 +12,13 @@ the same way everywhere, and add a row when you use something not listed.
 | `AbstractHorseEntity` | `CaveTroll1Entity` |
 | `AnimalEntity` | `PorcupineEntity` |
 | `ThrownItemEntity` | `DiceProjectileEntity` |
+| `ThrownEntity` | `GorthirLaserEntity` |
 | `Entity` | `FlameWheelEntity` |
 | `SinglePartEntityModel`, `MobEntityRenderer` | All mob models and renderers |
-| `EntityRenderer` | `FlameWheelRenderer` |
+| `EntityRenderer` | `FlameWheelRenderer`, `GorthirLaserRenderer` |
+| `FeatureRenderer` | `GorthirSpark1Feature` |
 | `MeleeAttackGoal` | `PorcupineAttackGoal`, `OrcSoldier1AttackGoal` (unused) |
-| `Goal` | `CaveTroll1BegGoal` |
+| `Goal` | `CaveTroll1BegGoal`, `GorthirSpark1Goal` |
 | `MultiTickTask` | `CaveTroll1BegTask` (unused) |
 | `ScreenHandler`, `Slot`, `Inventory` | `CaveTroll1ScreenHandler`, `SaddleSlot`, `TrollArmorSlot`, `CaveTroll1Inventory` |
 | `GenericContainerScreenHandler` | `TrollToolStorageScreenHandler` |
@@ -40,7 +42,12 @@ Used directly, without a subclass: `FlowerBlock`, `FlowerPotBlock`, `AliasedBloc
 | Play Blockbench keyframes | `AnimationState`, `SinglePartEntityModel.updateAnimation`, `animateMovement` | All mobs |
 | Boss bar and dark sky | `ServerBossBar`, as in `WitherEntity` | Gorthir |
 | Entrance timer and no-despawn rule | Copied from `WitherEntity` | Gorthir |
-| Explosion | `World.createExplosion` with `ExplosionSourceType.MOB`, which respects the `mobGriefing` rule | Gorthir's entrance |
+| Explosion | `World.createExplosion` with `ExplosionSourceType.MOB`, which respects the `mobGriefing` rule | Gorthir's entrance, his laser |
+| Custom damage | `DamageType` files in JSON, looked up through `ModDamageTypes` | Gorthir's laser |
+| Two hits that both count | The `minecraft:bypasses_cooldown` damage type tag, empty in vanilla | Gorthir's laser |
+| Projectile hits | `World.raycast` for blocks, `Box.raycast` for mobs with vanilla's 0.3 block margin | Gorthir's laser |
+| Melee reach | `MobEntity.isInAttackRange` | `GorthirSpark1Goal` |
+| Starting velocity on clients | `onSpawnPacket`, as in `LlamaSpitEntity` | Gorthir's laser |
 | Melee damage and knockback | `Hoglin.tryAttack` called directly | Orcs |
 | Melee damage and knockback | `Hoglin` maths copied, with difficulty scaling added | Gorthir, troll |
 | Melee damage and knockback | `MobEntity.tryAttack` | Porcupine |
@@ -57,7 +64,8 @@ Used directly, without a subclass: `FlowerBlock`, `FlowerPotBlock`, `AliasedBloc
 
 | Job | Vanilla source | Used by |
 | --- | --- | --- |
-| Glowing flat images | `RenderLayer.getEntityTranslucentEmissive` | Flaming eye |
+| Glowing shapes | `RenderLayer.getEntityTranslucentEmissive` | Flaming eye, and `GlowQuads` for `spark1` |
+| Effects attached to a mob's bones | `ModelPart.rotate` along the bones | `Spark1Paths` |
 | Glint | `RenderLayer.of` with the settings of vanilla's glint layers | `MurynstilRenderLayers` |
 | Armour on the body | Player armour models, `RenderLayer.getArmorCutoutNoCull` | `MurynstilArmorRenderer` |
 | Mob preview in a screen | `EntityRenderDispatcher.render` | `CaveTroll1Screen` |
