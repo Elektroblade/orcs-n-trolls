@@ -19,6 +19,7 @@ To copy the template, craft it with 7 diamonds and 1 netherrack. You get 2.
 - Wearing any one piece stops normal knockback.
 - The bow, crossbow and trident deal more damage than the ordinary ones.
 - Nothing made of Murynstil burns in fire or lava.
+- Without Silk Touch, the tools, sword and trident shatter decorated pots, like ordinary ones. The pickaxe and trollhammer get 4 shards from an amethyst cluster.
 - Enchanted pieces have an orange glint and an orange name, except the trident.
 - Armour, tools and the sword can be repaired with Murynstil ingots. The bow, crossbow and trident cannot.
 

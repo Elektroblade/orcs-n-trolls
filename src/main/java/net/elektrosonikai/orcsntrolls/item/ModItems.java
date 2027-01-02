@@ -97,8 +97,7 @@ public class ModItems {
             new MurynstilTrollhammer(
                     new MurynstilToolMaterial(),
                     20.0F,    // damage when a troll attacks with it
-                    1.0F,     // attack damage in a player's hand, same as the pickaxe
-                    -2.8F,    // attack speed in a player's hand, same as the pickaxe
+                    4.0F,     // attack damage in a player's hand (the pickaxe has 1)
                     new FabricItemSettings().fireproof()
             )
     );

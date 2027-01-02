@@ -81,6 +81,10 @@ Used directly, without a subclass: `FlowerBlock`, `FlowerPotBlock`, `AliasedBloc
 | Breaking a block with an item the player does not hold | Steps copied from `ServerPlayerInteractionManager.tryBreakBlock` | `TrollDigBreaker` |
 | Time to break a block | Formula of `AbstractBlock.calcBlockBreakingDelta` and `PlayerEntity.getBlockBreakingSpeed`, without effects | `TrollDigPrism` |
 | One tool for several block types | The `minecraft:mineable/*` block tags, joined in `orcsntrolls:mineable/trollhammer` | Trollhammer |
+| Right click of an axe, hoe and shovel | `useOnBlock` of `Items.NETHERITE_AXE`, `NETHERITE_HOE` and `NETHERITE_SHOVEL`, called directly | `TrollhammerItem` |
+| Slower mining for one tool | Override of `MiningToolItem.getMiningSpeedMultiplier`. `PlayerEntity.getBlockBreakingSpeed` adds enchantments and effects afterwards. | `TrollhammerItem` |
+| Recognising tools | Vanilla item tags such as `minecraft:pickaxes`, see [murynstil.md](murynstil.md#item-tags) | Murynstil tools, trollhammer |
+| Shift-click between main inventory and hotbar | Order copied from `HorseScreenHandler.quickMove` | `CaveTroll1ScreenHandler` |
 | Aimed block on the server | `Entity.raycast` | `TrollDigging` |
 | Mending | Rate copied from `ExperienceOrbEntity` | `TrollDigBreaker` |
 | Held item on a mob | `ItemRenderer.renderItem` with mode `NONE`, on a model bone | `TrollToolFeature` |

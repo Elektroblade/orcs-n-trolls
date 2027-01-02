@@ -24,8 +24,24 @@ A tool for the [cave troll's](cave-troll.md) item slot. With it, a rider digs ou
 ## The item
 
 - The block tag `orcsntrolls:mineable/trollhammer` joins vanilla's pickaxe, axe, shovel and hoe tags. Vanilla's tool code does the rest, so tiers and enchantments work as on any tool.
-- `trollDamage` is what a troll deals with it. In a player's hand it hits like the Murynstil pickaxe, and right click does nothing.
-- **Adding a tier:** register another `TrollhammerItem` in `ModItems` with its tool material and the damage from the design page. Then add a model whose parent is `orcsntrolls:item/trollhammer`, and a name.
+- `trollDamage` is what a troll deals with it. The ordinary attack damage and speed only count [in a player's hand](#in-a-players-hand).
+- **Adding a tier:** register another `TrollhammerItem` in `ModItems` with its tool material, the troll's damage from the design page, and 4 attack damage for players. Then add a model whose parent is `orcsntrolls:item/trollhammer`, a name, and the [item tags](murynstil.md#item-tags).
+
+### In a player's hand
+
+`TrollhammerItem` sets these for every tier:
+
+| | How |
+| --- | --- |
+| Attack cooldown | 60 ticks: `TROLL_MELEE_TICKS` × 1.5, turned into an attack speed of 1/3 per second. Keep the constant equal to the length of `CAVE_TROLL_1_MELEE_1`. |
+| Damage | Player 1 + `attackDamage` 4 + material. 10 for Murynstil. |
+| Mining speed | `getMiningSpeedMultiplier` returns half the material's speed. Vanilla adds Efficiency, Haste and the rest afterwards, so those are not halved. |
+| Blocks for none of the four tools, such as wool | Hand speed, like any wrong tool. Not halved. |
+| Right click | `useOnBlock` passes the click to vanilla's netherite axe, hoe and shovel. They wear out the stack in the context, which is the trollhammer. While sneaking, the shovel goes before the hoe. |
+
+- **The troll digs at full speed.** `TrollDigPrism` uses `getTrollMiningSpeed`, which is not halved.
+- **Wood:** half its speed is exactly 1, and vanilla ignores Efficiency unless the speed is above 1. The result is therefore kept just above 1.
+- **With Efficiency the gap shrinks**, because its bonus is the same for both tools. With Efficiency V, a Murynstil trollhammer mines at 86% of the pickaxe's speed.
 
 ### Models
 
@@ -111,5 +127,14 @@ Seen working in a development copy of the game on 2027-01-01, in singleplayer:
 - The damage of 20, no attacks while ridden, and a single hammer dropped on death.
 - The swing seen from the side: level, up, down and while walking.
 
-**Not tested:** two players on a dedicated server (the mod does start without client classes), spawn protection, containers of
-other mods, a hammer that breaks, and how digging feels while riding through a tunnel.
+Checked with an automated test in a development copy on 2027-01-01, not by hand in the game:
+
+- In a player's hand: 10 damage, a cooldown of 60 ticks, and half the speed of the Murynstil pickaxe, axe, shovel and hoe. Also with a temporary wooden trollhammer, and with Efficiency V and Haste II.
+- The troll's time for deepslate is still 9 ticks.
+- Right click on logs, grass, podzol, copper and a campfire, with 1 durability each.
+- **Silk Touch and Fortune,** for a digging troll and in a player's hand. Silk Touch gives the block itself and no experience. Fortune gave 2.2 diamonds per ore at level III and 2.7 at IV, as vanilla's formula predicts. The enchantments on the rider's own held item make no difference.
+- **Unbreaking,** for the troll only. Digs and hits both cost durability about 1 in 4 times at level III and 1 in 5 at IV, as in vanilla.
+- A trollhammer that breaks during a dig: the slot is emptied, and that last dig still counts its enchantments. The break sound was not checked.
+
+**Not tested:** how the trollhammer feels in a player's hand, two players on a dedicated server (the mod does start without client classes), spawn protection, containers of
+other mods, and how digging feels while riding through a tunnel.

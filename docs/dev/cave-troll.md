@@ -113,11 +113,15 @@ The normal inventory key opens the same screen. Vanilla sends `OPEN_INVENTORY` f
 
 | Class | Notes |
 | --- | --- |
-| `CaveTroll1ScreenHandler` | 3 troll slots and the player's inventory. Closes when the troll dies or is 12 blocks away. Horses use 8, but trolls are much larger. Shift-click moves saddles, horse armour and trollhammers in. |
+| `CaveTroll1ScreenHandler` | 3 troll slots and the player's inventory. Closes when the troll dies or is 12 blocks away. Horses use 8, but trolls are much larger. Shift-click moves saddles, horse armour and trollhammers into their slot if it is free. Everything else moves between the main inventory and the hotbar, as in vanilla. |
 | `SaddleSlot`, `TrollArmorSlot` | Accept one saddle or one horse armour |
 | `TrollToolSlot` | Accepts one trollhammer |
 | `CaveTroll1Screen` | Draws the background, a rotating preview of the troll, and the storage button |
 | `ModScreenHandlers` | The `ExtendedScreenHandlerType`. Registered on both sides, from `OrcsNTrolls`. |
+
+**Closing a screen with shift held makes the rider get off,** exactly as on a vanilla horse. The user wants it this way. Vanilla
+ignores the sneak key while a screen is open, so quick moving itself never dismounts, but it reads all held keys again when the
+screen closes (`KeyBinding.updatePressedStates`). Compared with a horse in a development client, with simulated keys.
 
 ### Troll storage
 

@@ -11,6 +11,9 @@ import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
 
 public class CaveTroll1ScreenHandler extends ScreenHandler {
+    private static final int TROLL_SLOTS = 3;
+    private static final int HOTBAR_START = TROLL_SLOTS + 27;
+
     private final CaveTroll1Entity.CaveTroll1Inventory inventory;
 
     // SERVER constructor
@@ -68,30 +71,11 @@ public class CaveTroll1ScreenHandler extends ScreenHandler {
         ItemStack stack = slot.getStack();
         ItemStack original = stack.copy();
 
-        int trollSlots = 3;
-
-        if (index < trollSlots) {
-            // Troll → player inventory
-            if (!this.insertItem(stack, trollSlots, this.slots.size(), true)) {
-                return ItemStack.EMPTY;
-            }
-        } else {
-            // Player → troll inventory
-            if (getTroll().canEquipSaddle(stack)) {
-                if (!this.insertItem(stack, 0, 1, false)) {
-                    return ItemStack.EMPTY;
-                }
-            } else if (getTroll().canEquipArmor(stack)) {
-                if (!this.insertItem(stack, 1, 2, false)) {
-                    return ItemStack.EMPTY;
-                }
-            } else if (getTroll().canEquipTool(stack)) {
-                if (!this.insertItem(stack, 2, 3, false)) {
-                    return ItemStack.EMPTY;
-                }
-            } else {
-                return ItemStack.EMPTY;
-            }
+        boolean moved = index < TROLL_SLOTS
+                ? this.insertItem(stack, TROLL_SLOTS, this.slots.size(), true)
+                : this.moveFromPlayer(stack, index);
+        if (!moved) {
+            return ItemStack.EMPTY;
         }
 
         if (stack.isEmpty()) {
@@ -101,6 +85,19 @@ public class CaveTroll1ScreenHandler extends ScreenHandler {
         }
 
         return original;
+    }
+
+    /** Into the troll's slot for this item if that is free. Otherwise between main inventory and hotbar, as in vanilla. */
+    private boolean moveFromPlayer(ItemStack stack, int index) {
+        for (int i = 0; i < TROLL_SLOTS; i++) {
+            Slot trollSlot = this.slots.get(i);
+            if (!trollSlot.hasStack() && trollSlot.canInsert(stack)) {
+                return this.insertItem(stack, i, i + 1, false);
+            }
+        }
+        return index < HOTBAR_START
+                ? this.insertItem(stack, HOTBAR_START, this.slots.size(), false)
+                : this.insertItem(stack, TROLL_SLOTS, HOTBAR_START, false);
     }
 
 

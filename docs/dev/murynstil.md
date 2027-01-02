@@ -18,6 +18,21 @@ all skips the trident.
 
 All of them are fireproof. The ingot is a plain `Item`, and the upgrade template is a vanilla `SmithingTemplateItem`.
 
+### Item tags
+
+Written by hand in `data/minecraft/tags/items`, because `src/main/generated` is not in the repository.
+
+| Vanilla tag | Items |
+| --- | --- |
+| `pickaxes`, `axes`, `shovels`, `hoes` | The matching tool, and the trollhammer in all four |
+| `swords` | Sword |
+| `tools` | Trident, as in vanilla. The tags above are part of it already. |
+| `cluster_max_harvestables` | Pickaxe and trollhammer: 4 shards from an amethyst cluster instead of 2 |
+
+- `breaks_decorated_pots` contains `tools`, so without Silk Touch all of these shatter decorated pots.
+- Vanilla 1.20.1 has no tag for bows and crossbows.
+- **A new tool or trollhammer tier** has to be added here too.
+
 ## Materials
 
 | | Murynstil tools | Netherite tools |

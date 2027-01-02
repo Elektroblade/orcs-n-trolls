@@ -35,6 +35,15 @@ Players can craft both items. The troll uses the trollhammer for mining and the 
 - It can be enchanted. Enchantments such as Fortune affect every block it mines.
 - Each dig costs 1 durability, however many blocks it breaks.
 
+### In a player's own hand
+
+A player can also use the trollhammer without a troll, but the troll handles it better.
+
+- **Mining:** it works as an ordinary pickaxe, shovel, axe and hoe, one block at a time.
+- **Speed:** half the base speed of the best tool of the same tier. A wooden trollhammer mines cobblestone at half the speed of a wooden pickaxe. Efficiency, Haste and other effects get no penalty and no compensation.
+- **Attack cooldown:** 50% longer than the troll's melee animation. That is 3 seconds.
+- **Damage:** the trollhammer itself adds 4, on top of the player's 1 and the material's damage. Murynstil adds 5, so it deals 10.
+
 ### Digging
 
 While the player rides a troll that has a trollhammer in its item slot:
@@ -219,12 +228,12 @@ The Murynstil trollhammer follows the proposals below where they apply to it. Th
 - Blows and digs do not line up. The animation strikes every 8 ticks, while a dig can take from 1 to 45. Proposal: just keep repeating it.
 - Do effects such as Haste, or being under water, change the time? As written, only the tier and Efficiency do.
 - With an empty item slot and a rider, does the troll still attack on its own? As written it does, because only an item in the slot stops that.
+- In a player's hand, a hoe and a shovel both work on grass and dirt with right click. Which goes first? Proposal: the hoe, or the shovel while sneaking. Built this way for now.
 - How does [circumference strike](circumference-strike.md#starting-it) work while riding? Swinging only launches it at a mob between normal reach and 10 blocks. With a range of 12, that gap is gone. Proposal: while riding, only the skill key launches it.
 
 **Damage**
 
 - Do Sharpness, Smite, Looting, Fire Aspect and Knockback on a trollhammer count when the troll fights with it? An anvil allows them on the Murynstil one, but they do nothing for now.
-- How hard does a trollhammer hit in a player's own hand? For now like a pickaxe of its tier.
 - Does the colossal sword also come in lower tiers? The first plan was Murynstil and higher only, but its damage was given from wood upwards. This page keeps Murynstil only for now.
 - Does difficulty change the damage? Today the crush attack is halved on Easy and multiplied by 1.5 on Hard. Proposal: no, a player's weapon should always deal its listed damage.
 - Who counts as an enemy? Proposal: every mob except the rider's own pets and trolls, and players only where fighting players is allowed.

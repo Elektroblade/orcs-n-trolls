@@ -28,7 +28,7 @@ Hitting a begging troll makes it attack again. A wild troll cannot be ridden.
 | Sit or stand | Sneak and use it. It also stands up when you steer it or jump while riding. |
 | Heal 20 health | Feed it cooked mutton. Porkchops only work while it begs. At full health, it does not take the food. |
 | Saddle or armour | Use a saddle or horse armour on it. Wild trolls refuse both. |
-| Open its inventory | Press **G** or your inventory key while riding |
+| Open its inventory | Press **G** or your inventory key while riding. Shift-click works as usual. If you still hold shift when you close it, you get off, as with a horse. |
 
 ### Digging with a trollhammer
 
@@ -44,6 +44,12 @@ A Murynstil Trollhammer lets your troll dig out 3 × 3 blocks, 7 high, at once. 
 - Chests and other containers stay, unless you aim straight at one. Then its contents go to your storage too.
 - You can keep walking, and use items with right click. Left click does nothing else while the hammer is in the slot.
 - A troll with a hammer does not attack while you ride it. On its own, it hits for 20 damage every time.
+
+**In your own hand**, the hammer is much harder to handle:
+
+- It mines one block at a time, as a pickaxe, axe, shovel and hoe. Without enchantments or effects, it is half as fast as the right Murynstil tool.
+- It hits for 10 damage, but needs 3 seconds to recover after each swing.
+- Right click strips logs, scrapes copper, tills soil and puts out campfires. On grass and dirt it makes farmland, or a path if you sneak.
 
 ### Sorting with shulker boxes
 

@@ -59,6 +59,7 @@ Some have a solution written down in [planned-fixes.md](planned-fixes.md).
 - **Free level IV offers.** `EnchantmentHelperMixin` adds Looting, Fortune and Unbreaking IV without checking the enchanting level, so even the cheapest option can give them. Looting IV is offered on every Murynstil tool, bows included.
 - The anvil screen can still show "Too Expensive!" above 39 levels, although the item can be taken. That text is in the vanilla client screen, which is not changed.
 
+
 ## Murynstil weapons
 
 - **Bow:** the mixin adds 1 to pull progress, which normally runs from 0 to 1. A full draw fires at twice the normal

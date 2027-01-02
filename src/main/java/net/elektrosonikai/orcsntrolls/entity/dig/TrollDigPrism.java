@@ -1,5 +1,6 @@
 package net.elektrosonikai.orcsntrolls.entity.dig;
 
+import net.elektrosonikai.orcsntrolls.item.custom.TrollhammerItem;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.BubbleColumnBlock;
@@ -85,7 +86,9 @@ record TrollDigPrism(BlockPos centre, List<BlockPos> blocks, int ticks) {
 
     /** Vanilla's time for a player without effects (AbstractBlock.calcBlockBreakingDelta), before rounding. */
     private static double ticksToBreak(BlockState state, float hardness, ItemStack hammer) {
-        float speed = hammer.getMiningSpeedMultiplier(state);
+        float speed = hammer.getItem() instanceof TrollhammerItem item
+                ? item.getTrollMiningSpeed(hammer, state)
+                : hammer.getMiningSpeedMultiplier(state);
         int efficiency = EnchantmentHelper.getLevel(Enchantments.EFFICIENCY, hammer);
         if (speed > 1.0F && efficiency > 0) {
             speed += efficiency * efficiency + 1;
