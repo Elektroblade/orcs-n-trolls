@@ -1,7 +1,9 @@
 package net.elektrosonikai.orcsntrolls;
 
 import net.elektrosonikai.orcsntrolls.entity.custom.*;
+import net.elektrosonikai.orcsntrolls.entity.dig.TrollDigging;
 import net.elektrosonikai.orcsntrolls.entity.inventory.CaveTroll1ScreenHandler;
+import net.elektrosonikai.orcsntrolls.entity.inventory.ModScreenHandlers;
 import net.elektrosonikai.orcsntrolls.entity.inventory.TrollToolStorageScreenHandler;
 import net.elektrosonikai.orcsntrolls.entity.inventory.TrollToolStorageState;
 import net.fabricmc.api.ModInitializer;
@@ -21,11 +23,7 @@ import net.elektrosonikai.orcsntrolls.util.ModLootTableModifiers;
 import net.elektrosonikai.orcsntrolls.villager.ModVillagers;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.SimpleInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
@@ -51,38 +49,6 @@ public class OrcsNTrolls implements ModInitializer {
 		return PLAYER_TROLL_TOOL_STORAGE.computeIfAbsent(player.getUuid(), uuid -> new SimpleInventory(54));
 	}
 
-	private static SimpleInventory loadTrollToolInventory(ServerWorld world, PlayerEntity player) {
-		// Get the world persistent state
-		// Get or create the persistent state
-		TrollToolStorageState state = world.getPersistentStateManager()
-				.getOrCreate(
-						TrollToolStorageState::new, // constructor from NbtCompound if you have one
-						TrollToolStorageState::new, // supplier for creating a new empty state
-						"troll_tool_storage"
-				);
-
-		// If it didn't exist yet, create a new one
-		if (state == null) {
-			state = new TrollToolStorageState();
-			world.getPersistentStateManager().set("troll_tool_storage", state);
-		}
-
-
-		// Get or create the inventory for this player UUID
-		NbtList invTagList = state.getInventory(player.getUuid());
-
-		SimpleInventory inventory = new SimpleInventory(54); // 9x6 slots
-
-		for (int i = 0; i < inventory.size(); i++) {
-			if (i < invTagList.size()) {
-				NbtCompound slotTag = invTagList.getCompound(i);
-				inventory.setStack(i, ItemStack.fromNbt(slotTag));
-			}
-		}
-
-		return inventory;
-	}
-
 	@Override
 	public void onInitialize() {
 		ModEntities.registerModEntities();
@@ -101,6 +67,10 @@ public class OrcsNTrolls implements ModInitializer {
 		ModBlockEntities.registerBlockEntities();
 
 		ModRecipes.registerRecipes();
+
+		// Must run on both sides: a dedicated server needs the id to tell the client which screen to open
+		ModScreenHandlers.register();
+		TrollDigging.registerPacket();
 
 		FuelRegistry.INSTANCE.add(ModItems.COAL_BRIQUETTE, 200);
 		FabricDefaultAttributeRegistry.register(ModEntities.PORCUPINE, PorcupineEntity.createPorcupineAttributes());
@@ -140,7 +110,7 @@ public class OrcsNTrolls implements ModInitializer {
 						}
 
 						// Get the persistent inventory for this player
-						SimpleInventory inv = loadTrollToolInventory((ServerWorld) player.getWorld(), player);
+						SimpleInventory inv = TrollToolStorageState.get(server).getInventoryObject(player.getUuid());
 
 						// Open the GUI
 						player.openHandledScreen(new SimpleNamedScreenHandlerFactory(

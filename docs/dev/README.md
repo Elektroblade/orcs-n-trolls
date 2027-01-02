@@ -6,6 +6,7 @@
 | [gorthir.md](gorthir.md) | The boss, his combos and the flaming eye that summons him |
 | [mobs.md](mobs.md) | Orc soldier, uruk, porcupine, and how mobs spawn |
 | [cave-troll.md](cave-troll.md) | Cave troll: AI, taming, riding, inventory and screens |
+| [trollhammer.md](trollhammer.md) | The trollhammer: digging, its timing, drops, and how the troll holds and swings it |
 | [murynstil.md](murynstil.md) | Murynstil gear, raised enchantment caps, orange glint |
 | [world-and-items.md](world-and-items.md) | Tower generation, crops, other items and blocks, villager |
 | [vanilla-and-library-usage.md](vanilla-and-library-usage.md) | Everything used from vanilla, Fabric API and other mods |

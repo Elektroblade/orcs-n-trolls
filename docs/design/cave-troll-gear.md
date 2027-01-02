@@ -2,8 +2,8 @@
 
 Two items for a tamed cave troll: a trollhammer, which lets its rider dig out huge blocks of ground, and a colossal sword for combat.
 
-**State:** planned. The troll already has the three slots below, but its item slot accepts anything and has no effect.
-Neither item exists. See [how the troll works today](../dev/cave-troll.md#inventory).
+**State:** partly built. The Murynstil trollhammer works, without a recipe. The other tiers, the colossal sword and the
+12 block range for a rider's own items are planned. See [how it is built](../dev/trollhammer.md).
 
 ## Requirements
 
@@ -144,7 +144,7 @@ The prism is **3 × 3 blocks and 7 high**, which is 63 blocks. That is the small
 
 ## Notes for building it
 
-- Two existing problems affect this: the troll's screens [do not open on a dedicated server](../dev/planned-fixes.md#troll-screens-on-a-dedicated-server), and [troll storage is separate in each dimension](../dev/planned-fixes.md#troll-storage). Mined items would end up in the storage of the dimension the player is in.
+- The notes on digging and its animation were written before the trollhammer was built. [The developer page](../dev/trollhammer.md) says how it works now.
 - **Time.** Vanilla's time for one block with the correct tool is `30 × hardness / speed` ticks. Speed is 2 for wood, 4 stone, 6 iron, 12 gold, 8 diamond, 9 netherite and 10 Murynstil. Efficiency adds its level squared, plus 1. (Checked in 1.20.1.)
 - **Tiers.** Vanilla lists the blocks that need a better tier in the tags `needs_stone_tool`, `needs_iron_tool` and `needs_diamond_tool`. Using those also covers blocks from other mods.
 - **Range.** Vanilla has separate limits for the crosshair on the client (3 blocks for mobs, 4.5 for blocks) and for what the server accepts (about 6). Both have to change, and only while riding.
@@ -191,6 +191,8 @@ torso leans about 60 degrees forward and the trollhammer points almost straight 
 
 ## Open questions
 
+The Murynstil trollhammer follows the proposals below where they apply to it. They can still be changed.
+
 **Prism**
 
 - Does it always stay lined up with the block grid, with the aimed block in the middle? Proposal: yes.
@@ -213,6 +215,7 @@ torso leans about 60 degrees forward and the trollhammer points almost straight 
 
 - Does holding left click keep digging, with vanilla's pause of 5 ticks between blocks? Proposal: yes.
 - Does the troll reach into the wall? The mining animation brings its shoulders almost 5 blocks forward, so in a narrow tunnel its upper body may disappear into the stone. This has to be judged in the game.
+- Digging at a flat wall removes 42 blocks, not 63: the prism is centred on the wall's outer layer, so a third of it is in the open. Should it be moved one block into the wall?
 - Blows and digs do not line up. The animation strikes every 8 ticks, while a dig can take from 1 to 45. Proposal: just keep repeating it.
 - Do effects such as Haste, or being under water, change the time? As written, only the tier and Efficiency do.
 - With an empty item slot and a rider, does the troll still attack on its own? As written it does, because only an item in the slot stops that.
@@ -220,6 +223,8 @@ torso leans about 60 degrees forward and the trollhammer points almost straight 
 
 **Damage**
 
+- Do Sharpness, Smite, Looting, Fire Aspect and Knockback on a trollhammer count when the troll fights with it? An anvil allows them on the Murynstil one, but they do nothing for now.
+- How hard does a trollhammer hit in a player's own hand? For now like a pickaxe of its tier.
 - Does the colossal sword also come in lower tiers? The first plan was Murynstil and higher only, but its damage was given from wood upwards. This page keeps Murynstil only for now.
 - Does difficulty change the damage? Today the crush attack is halved on Easy and multiplied by 1.5 on Hard. Proposal: no, a player's weapon should always deal its listed damage.
 - Who counts as an enemy? Proposal: every mob except the rider's own pets and trolls, and players only where fighting players is allowed.

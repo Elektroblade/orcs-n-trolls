@@ -11,6 +11,7 @@ public class CaveTroll1Renderer extends MobEntityRenderer<CaveTroll1Entity, Cave
 
     public CaveTroll1Renderer(EntityRendererFactory.Context context) {
         super(context, new CaveTroll1Model<>(context.getPart(ModModelLayers.CAVE_TROLL_1)), 2.5f);
+        this.addFeature(new TrollToolFeature(this, context.getItemRenderer()));
     }
 
     @Override

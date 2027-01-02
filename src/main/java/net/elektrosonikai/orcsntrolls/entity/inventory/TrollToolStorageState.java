@@ -4,7 +4,7 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.PersistentState;
 
 import java.util.HashMap;
@@ -13,6 +13,7 @@ import java.util.UUID;
 
 public class TrollToolStorageState extends PersistentState {
     private static final String INVENTORY_TAG = "TrollInventories";
+    private static final String STATE_ID = "troll_tool_storage";
 
     // Map of player UUID -> their ItemStacks
     private final Map<UUID, SimpleInventory> playerInventories = new HashMap<>();
@@ -26,6 +27,13 @@ public class TrollToolStorageState extends PersistentState {
     // Constructor for creating a new empty state
     public TrollToolStorageState() {
         super();
+    }
+
+    // The one storage shared by all dimensions. Each dimension has its own PersistentStateManager,
+    // so always use the Overworld's, as vanilla does for maps (ServerWorld.getMapState).
+    public static TrollToolStorageState get(MinecraftServer server) {
+        return server.getOverworld().getPersistentStateManager()
+                .getOrCreate(TrollToolStorageState::new, TrollToolStorageState::new, STATE_ID);
     }
 
     // Load from NBT
@@ -82,36 +90,18 @@ public class TrollToolStorageState extends PersistentState {
                 }
             }
 
-            playerInventories.put(uuid, inv);
+            playerInventories.put(uuid, saveOnChange(inv));
         }
     }
 
-    // Get a player's inventory as a simple Inventory wrapper
-    // Get a player's inventory as NbtList for saving
-    public NbtList getInventory(UUID uuid) {
-        SimpleInventory inventory = playerInventories.get(uuid);
-        if (inventory == null) {
-            inventory = new SimpleInventory(54);
-            playerInventories.put(uuid, inventory);
-        }
-
-        NbtList list = new NbtList();
-        for (int i = 0; i < inventory.size(); i++) {
-            ItemStack stack = inventory.getStack(i);
-            NbtCompound slotTag = stack.writeNbt(new NbtCompound());
-            list.add(slotTag);
-        }
-
-        return list;
-    }
-
-    public void setInventory(UUID uuid, SimpleInventory inv) {
-        playerInventories.put(uuid, inv);
-        this.markDirty();
-    }
-
-    // Direct access to the SimpleInventory if you want
+    // The player's real inventory, not a copy. The storage screen and digging both use it, so neither overwrites
+    // the other. Changes are saved without any further call.
     public SimpleInventory getInventoryObject(UUID uuid) {
-        return playerInventories.computeIfAbsent(uuid, k -> new SimpleInventory(54));
+        return playerInventories.computeIfAbsent(uuid, k -> saveOnChange(new SimpleInventory(54)));
+    }
+
+    private SimpleInventory saveOnChange(SimpleInventory inventory) {
+        inventory.addListener(sender -> this.markDirty());
+        return inventory;
     }
 }

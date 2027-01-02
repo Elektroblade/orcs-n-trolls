@@ -11,8 +11,9 @@ points Gradle itself at a local JDK 21.
 | `OrcsNTrollsClient` | Client startup: renderers, model layers, the troll key binding, the troll screen, the armour renderer |
 | `OrcsNTrollsDataGenerator` | Data generation |
 
-`ModScreenHandlers.register()` is called from the client class only. That works in singleplayer but not on a dedicated
-server. See [known-issues.md](known-issues.md#cave-troll).
+`ModScreenHandlers.register()` is called from `OrcsNTrolls`, because both sides need it: a dedicated server uses the screen
+type's id to tell the client which screen to open. `ScreenRegistry.register` stays in `OrcsNTrollsClient`, because it
+connects the client-only `CaveTroll1Screen`.
 
 ## Packages
 
@@ -25,6 +26,7 @@ server. See [known-issues.md](known-issues.md#cave-troll).
 | `entity.ai` | Goals, brain tasks and `MeleeCombo` |
 | `entity.client` | Models, renderers and `ModModelLayers` |
 | `entity.animation` | `ModAnimations`, all keyframes exported from Blockbench |
+| `entity.dig` | Digging with a [trollhammer](trollhammer.md) |
 | `entity.inventory` | Cave troll screens and storage |
 | `item.client`, `item.core` | Murynstil armour renderer and glint |
 | `mixin`, `mixin.client` | Mixins, listed in two config files |
@@ -82,13 +84,13 @@ animations in order.
 | Porcupine | Walk 2.5, idle 2.0, attack 2.0 (loops) | Sit 2.0 |
 | Orc soldier | Walk 0.6, idle 3.0, melee 1.0 | |
 | Uruk | Walk 1.0, idle 1.5, melee 1.4 | |
-| Cave troll | Walk 1.6, idle 5.0, melee 2.0, sit 5.0, beg 1.2 | Jump 4.0, land 0.9, mine 0.4 |
+| Cave troll | Walk 1.6, idle 5.0, melee 2.0, sit 5.0, beg 1.2, mine 0.4 ([changed in code](trollhammer.md#on-clients)) | Jump 4.0, land 0.9 |
 | Gorthir | Walk 1.0, idle 1.3, melee 1 2.95, melee 2 2.5, spark 1 1.65 | Death 1.3 |
 
 The strike keyframes match the damage ticks: 0.45 s for the orc, 0.85 s for the uruk and 1.2 s for the troll.
 
-Weapons are part of each model, on the `item_right` and `item_left` bones. No renderer draws held items, so equipping a
-mob changes nothing visible.
+Weapons are part of each model, on the `item_right` and `item_left` bones. Equipping a mob changes nothing visible, because
+no renderer draws held items. The one exception is the troll's [trollhammer](trollhammer.md#on-clients), drawn on `item_right`.
 
 ## Building
 

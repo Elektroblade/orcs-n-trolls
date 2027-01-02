@@ -92,6 +92,17 @@ public class ModItems {
             )
     );
 
+    public static final Item MURYNSTIL_TROLLHAMMER = registerItem(
+            "murynstil_trollhammer",
+            new MurynstilTrollhammer(
+                    new MurynstilToolMaterial(),
+                    20.0F,    // damage when a troll attacks with it
+                    1.0F,     // attack damage in a player's hand, same as the pickaxe
+                    -2.8F,    // attack speed in a player's hand, same as the pickaxe
+                    new FabricItemSettings().fireproof()
+            )
+    );
+
     public static final Item MURYNSTIL_BOW = registerItem(
             "murynstil_bow",
             new MurynstilBowItem(

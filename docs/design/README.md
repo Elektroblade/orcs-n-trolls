@@ -28,4 +28,4 @@ Later, a second structure, Minas Muryn, brings a second boss: the witch-king of 
 as another boss. Killing bosses earns skill points
 for a skill tree, whose abilities work with Murynstil and higher tier weapons.
 
-Tamed cave trolls will get gear of their own: a trollhammer for mining and a colossal sword for combat.
+Tamed cave trolls get gear of their own: a trollhammer for mining, and later a colossal sword for combat.

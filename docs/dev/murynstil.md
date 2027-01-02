@@ -2,7 +2,7 @@
 
 A tier above netherite, made by smithing.
 
-`MurynstilToolItem` is an empty marker interface on the five tools, sword, bow and crossbow. **The trident does not have it.**
+`MurynstilToolItem` is an empty marker interface on the five tools, sword, bow, crossbow and [trollhammer](trollhammer.md). **The trident does not have it.**
 Armour is recognised by its class, `MurynstilArmorItem`. The enchantment, name and glint code checks for these two, so it
 all skips the trident.
 
@@ -12,6 +12,7 @@ all skips the trident.
 | --- | --- | --- |
 | Pickaxe, axe, shovel, hoe, sword | `MurynstilPickaxe`, `MurynstilAxe`, `MurynstilShovel`, `MurynstilHoe`, `MurynstilSword` | The matching vanilla item. They only add the marker. |
 | Bow, crossbow | `MurynstilBowItem`, `MurynstilCrossbowItem` | Vanilla items, with enchantability 18 |
+| Trollhammer | `MurynstilTrollhammer` | `TrollhammerItem`, see [its page](trollhammer.md) |
 | Trident | `MurynstilTridentItem` | Vanilla item, with 9 melee damage instead of 8 |
 | Armour | `MurynstilArmorItem` | Vanilla `ArmorItem` |
 

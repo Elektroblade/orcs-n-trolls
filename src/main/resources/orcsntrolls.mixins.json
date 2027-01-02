@@ -15,7 +15,8 @@
 		"EnchantCommandMixin",
 		"LuckEnchantmentMixin",
 		"MurynstilItemTooltipMixin",
-		"MurynstilItemStackMixin"
+		"MurynstilItemStackMixin",
+		"ServerWorldMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

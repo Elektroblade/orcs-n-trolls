@@ -1,7 +1,7 @@
 # Known issues
 
-Found by reading the code and comparing it with vanilla 1.20.1. **None have been confirmed in the game**, and none
-are fixed yet. Remove an entry when it is fixed, and note the fix in the changelog.
+Found by reading the code and comparing it with vanilla 1.20.1. **None have been confirmed in the game** unless an entry
+says so, and none are fixed yet. Remove an entry when it is fixed, and note the fix in the changelog.
 
 Some have a solution written down in [planned-fixes.md](planned-fixes.md).
 
@@ -48,29 +48,6 @@ Some have a solution written down in [planned-fixes.md](planned-fixes.md).
 ## Porcupine
 
 - `PorcupineAttackGoal.attack` never runs, because its parameters do not match the vanilla method. The bite is not timed to the animation. Details are in [mobs.md](mobs.md#porcupine).
-
-## Cave troll
-
-### Taming, riding and AI
-
-- Cooked mutton tames a troll even when it is not begging. The check reads `mutton || porkchop && begging`.
-- **A wild troll can be ridden.** Using it with an empty hand mounts it, through vanilla horse code. The inventory key then opens its screen, where a saddle gives full control without taming.
-- **Trolls rarely spawn in the tower.** They need light 12 or higher, or grass, because they count as animals.
-- **Wild trolls never despawn**, not even on Peaceful. They still count towards the monster limit, so they can stop other monsters from spawning nearby.
-- A sitting troll stands on clients that did not see it sit down, for example after reloading the world. `updateAnimations` tries to fix this by sending a status from the client, which vanilla ignores.
-- One hit in three makes the troll rear and stop all AI for a second. It can also stop to eat grass. Both come from vanilla horses.
-- The heavy landing sound in `fall` never plays. It expects a positive fall height, but vanilla passes this tick's movement, which is negative when falling.
-- The experience value of 15 is ignored. `AnimalEntity` always gives 1 to 3.
-
-### Inventory and screens
-
-- **Screens do not open on a dedicated server.** `ModScreenHandlers.register()` is only called on the client, and Fabric API refuses to open an unregistered screen. Call it from `OrcsNTrolls` instead.
-- **Changing horse armour by hand destroys the old one.** `interactMob` replaces it without giving it back.
-- **Troll storage is separate in each dimension.** Items stored in the Overworld do not show in the Nether. Read the state from the Overworld to share it.
-- After a reload the tool is also held in the main hand. On death it can then lose durability and be dropped twice.
-- The tool cannot be shift-clicked into its slot.
-- `CaveTroll1Inventory.removeStack(slot)` clears the tool slot before returning it, so it returns nothing. The current screens do not call it.
-- `CaveTroll1ScreenHandler.canUse` always returns true, so the screen stays open if the troll dies or moves away.
 
 ## Murynstil gear
 

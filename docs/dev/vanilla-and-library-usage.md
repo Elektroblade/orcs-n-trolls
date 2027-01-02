@@ -16,12 +16,13 @@ the same way everywhere, and add a row when you use something not listed.
 | `Entity` | `FlameWheelEntity` |
 | `SinglePartEntityModel`, `MobEntityRenderer` | All mob models and renderers |
 | `EntityRenderer` | `FlameWheelRenderer`, `GorthirLaserRenderer` |
-| `FeatureRenderer` | `GorthirSpark1Feature` |
+| `FeatureRenderer` | `GorthirSpark1Feature`, `TrollToolFeature` |
+| `MiningToolItem` | `TrollhammerItem` |
 | `SpriteBillboardParticle` | `GorthirSparkParticle` |
 | `MeleeAttackGoal` | `PorcupineAttackGoal`, `OrcSoldier1AttackGoal` (unused) |
 | `Goal` | `CaveTroll1BegGoal`, `GorthirSpark1Goal` |
 | `MultiTickTask` | `CaveTroll1BegTask` (unused) |
-| `ScreenHandler`, `Slot`, `Inventory` | `CaveTroll1ScreenHandler`, `SaddleSlot`, `TrollArmorSlot`, `CaveTroll1Inventory` |
+| `ScreenHandler`, `Slot`, `Inventory` | `CaveTroll1ScreenHandler`, `SaddleSlot`, `TrollArmorSlot`, `TrollToolSlot`, `CaveTroll1Inventory` |
 | `GenericContainerScreenHandler` | `TrollToolStorageScreenHandler` |
 | `HandledScreen` | `CaveTroll1Screen` |
 | `PersistentState` | `TrollToolStorageState` |
@@ -56,7 +57,12 @@ Used directly, without a subclass: `FlowerBlock`, `FlowerPotBlock`, `AliasedBloc
 | Targeting and fighting AI | Goals inherited from `WitherSkeletonEntity` | Gorthir |
 | Burning in daylight | Copied from `AbstractSkeletonEntity.tickMovement` | Orcs, troll |
 | Animal goals | `AnimalMateGoal`, `TemptGoal`, `FollowParentGoal`, `WanderAroundFarGoal`, `RevengeGoal` and others | Porcupine |
-| Riding, saddle and jumping | Inherited from `AbstractHorseEntity` | Troll |
+| Riding, saddle and jumping | Inherited from `AbstractHorseEntity`. `putPlayerOnBack` is overridden to refuse wild trolls, and `tickControlled` and `startJumping` to end sitting. | Troll |
+| Horse behaviour switched off | `shouldAmbientStand` (rearing) and `eatsGrass`, both overridden | Troll |
+| When the screen closes | Rule copied from `HorseScreenHandler.canUse`, with 12 blocks instead of 8 | Troll |
+| Putting on horse armour | `AbstractHorseEntity.equipHorseArmor` | Troll |
+| Despawning and Peaceful | `MobEntity.checkDespawn`, through overrides of `canImmediatelyDespawn` (as in `HoglinEntity`) and `isDisallowedInPeaceful` (as in `HostileEntity`) | Troll |
+| Spawning in the dark | `getPathfindingFavor`, copied from `HostileEntity` | Troll |
 | Horse armour bonus | Copied from `HorseEntity`, including its modifier id | Troll |
 | Heart particles | Horse status byte 7 (`EntityStatuses`) | Troll taming |
 | Sounds | Wither, piglin, zoglin, ravager, horse, fox, cat and dolphin sounds | All mobs |
@@ -71,7 +77,15 @@ Used directly, without a subclass: `FlowerBlock`, `FlowerPotBlock`, `AliasedBloc
 | Glint | `RenderLayer.of` with the settings of vanilla's glint layers | `MurynstilRenderLayers` |
 | Armour on the body | Player armour models, `RenderLayer.getArmorCutoutNoCull` | `MurynstilArmorRenderer` |
 | Mob preview in a screen | `EntityRenderDispatcher.render` | `CaveTroll1Screen` |
-| Per-player saved inventory | `PersistentStateManager.getOrCreate` | Troll storage |
+| Per-player saved inventory, shared by all dimensions | `PersistentStateManager.getOrCreate` on the Overworld's manager, as in `ServerWorld.getMapState` | Troll storage |
+| Breaking a block with an item the player does not hold | Steps copied from `ServerPlayerInteractionManager.tryBreakBlock` | `TrollDigBreaker` |
+| Time to break a block | Formula of `AbstractBlock.calcBlockBreakingDelta` and `PlayerEntity.getBlockBreakingSpeed`, without effects | `TrollDigPrism` |
+| One tool for several block types | The `minecraft:mineable/*` block tags, joined in `orcsntrolls:mineable/trollhammer` | Trollhammer |
+| Aimed block on the server | `Entity.raycast` | `TrollDigging` |
+| Mending | Rate copied from `ExperienceOrbEntity` | `TrollDigBreaker` |
+| Held item on a mob | `ItemRenderer.renderItem` with mode `NONE`, on a model bone | `TrollToolFeature` |
+| Changing a keyframe animation in code | `AnimationHelper.animate`, `ModelPart` angles | `TrollDigPose` |
+| Filling a shulker box item | `BlockItem.getBlockEntityNbt` and `setBlockEntityNbt`, `Inventories`, `SimpleInventory.addStack` | `TrollStorageSorter` |
 | Two-block crop | `CropBlock.randomTick` and `applyGrowth`, copied and extended | Corn |
 | Throwing an item | Same steps as `SnowballItem` | Dice |
 | Gear upgrade | `smithing_transform` recipes, in JSON | Murynstil gear |
@@ -85,9 +99,12 @@ Used directly, without a subclass: `FlowerBlock`, `FlowerPotBlock`, `AliasedBloc
 | `EntityRendererRegistry`, `EntityModelLayerRegistry`, `ArmorRenderer` | Rendering |
 | `FabricParticleTypes`, `ParticleFactoryRegistry` | The spark particle |
 | `FabricItemSettings`, `FabricBlockSettings`, `BlockRenderLayerMap` | Items and blocks |
-| `ServerPlayNetworking`, `ClientPlayNetworking`, `PacketByteBufs` | Troll screen packets |
-| `ExtendedScreenHandlerFactory`, `ExtendedScreenHandlerType`, `ScreenRegistry` (deprecated) | Troll screen |
+| `ServerPlayNetworking`, `ClientPlayNetworking`, `PacketByteBufs` | Troll screen packets, digging key |
+| `ExtendedScreenHandlerFactory`, `ExtendedScreenHandlerType`, `ScreenRegistry` (deprecated) | Troll screen. The type is registered in `OrcsNTrolls` for both sides, the screen in `OrcsNTrollsClient`. |
 | `KeyBindingHelper`, `ClientTickEvents` | Troll key |
+| `ClientPreAttackCallback` | Left click on a troll with a trollhammer |
+| `PlayerBlockBreakEvents` | Lets other mods protect blocks from digging, and tells them what broke |
+| `ItemStorage.SIDED` | Recognises containers, also from other mods |
 | `LootTableEvents`, `TradeOfferHelper`, `PointOfInterestHelper`, `FuelRegistry` | Loot, trades, villager, fuel |
 | Data generation API | `datagen` package |
 
@@ -114,6 +131,7 @@ Two Fabric modules also matter without being called:
 | `EnchantCommandMixin` | `EnchantCommand` | Some caps in `/enchant` |
 | `BowItemMixin`, `ProjectileDamageMixin`, `TridentEntityMixin` | `BowItem`, `PersistentProjectileEntity`, `TridentEntity` | Ranged damage |
 | `TridentEntityAccessor` | `TridentEntity` | Access to the thrown stack. **Not listed in a config, so not applied.** |
+| `ServerWorldMixin` | `ServerWorld` | Hands drops and break effects to `TrollDigDrops` during a dig |
 | `MurynstilItemStackMixin` | `ItemStack` | Orange name when enchanted |
 | `MurynstilItemTooltipMixin` | `Item` | Tooltip colour. No effect. |
 | `MurynstilItemRendererMixin`, `BufferBuilderStorageMixin` | `ItemRenderer`, `BufferBuilderStorage` | Orange glint on items |

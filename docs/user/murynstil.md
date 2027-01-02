@@ -24,6 +24,8 @@ To copy the template, craft it with 7 diamonds and 1 netherrack. You get 2.
 
 The bow, crossbow and trident have no pictures yet, so they show the purple and black "missing texture" pattern.
 
+There is also a Murynstil Trollhammer, a tool for [cave trolls](mobs.md#digging-with-a-trollhammer). It cannot be made yet.
+
 ## Higher enchantment levels
 
 | New maximum | Enchantments |

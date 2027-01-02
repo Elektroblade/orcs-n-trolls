@@ -56,6 +56,7 @@ public class OrcsNTrollsClient implements ClientModInitializer {
         EntityModelLayerRegistry.registerModelLayer(ModModelLayers.URUK_ISEN_1, UrukIsen1Model::getTexturedModelData);
         EntityRendererRegistry.register(ModEntities.CAVE_TROLL_1, CaveTroll1Renderer::new);
         EntityModelLayerRegistry.registerModelLayer(ModModelLayers.CAVE_TROLL_1, CaveTroll1Model::getTexturedModelData);
+        TrollDigClient.register();
         System.out.println("Registering Gorthir...");
         EntityModelLayerRegistry.registerModelLayer(ModModelLayers.GORTHIR, GorthirModel::getTexturedModelData);
         EntityRendererRegistry.register(ModEntities.GORTHIR, GorthirRenderer::new);
@@ -78,7 +79,6 @@ public class OrcsNTrollsClient implements ClientModInitializer {
         }
         try {
             LOGGER.info("Registering mod screen handlers...");
-            ModScreenHandlers.register();
             ScreenRegistry.register(ModScreenHandlers.CAVE_TROLL_1, CaveTroll1Screen::new);
 
             ClientTickEvents.END_CLIENT_TICK.register(client -> {

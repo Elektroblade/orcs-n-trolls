@@ -43,7 +43,7 @@ public class CaveTroll1ScreenHandler extends ScreenHandler {
         // Troll slots
         this.addSlot(new SaddleSlot(inventory, 0, 8, 18, getTroll()));
         this.addSlot(new TrollArmorSlot(inventory, 1, 26, 18, getTroll()));
-        this.addSlot(new Slot(inventory, 2, 44, 18)); // tool slot
+        this.addSlot(new TrollToolSlot(inventory, 2, 44, 18, getTroll()));
 
         // Player inventory
         for (int row = 0; row < 3; ++row) {
@@ -85,6 +85,10 @@ public class CaveTroll1ScreenHandler extends ScreenHandler {
                 if (!this.insertItem(stack, 1, 2, false)) {
                     return ItemStack.EMPTY;
                 }
+            } else if (getTroll().canEquipTool(stack)) {
+                if (!this.insertItem(stack, 2, 3, false)) {
+                    return ItemStack.EMPTY;
+                }
             } else {
                 return ItemStack.EMPTY;
             }
@@ -102,7 +106,9 @@ public class CaveTroll1ScreenHandler extends ScreenHandler {
 
     @Override
     public boolean canUse(PlayerEntity player) {
-        return true;
+        // As for a vanilla horse, but 12 blocks instead of 8, because trolls are so large.
+        // The server closes the screen when this turns false.
+        return getTroll().isAlive() && getTroll().distanceTo(player) < 12.0F;
     }
 
     public CaveTroll1Entity getTroll() {

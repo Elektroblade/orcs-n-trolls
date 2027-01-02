@@ -7,6 +7,7 @@ import net.minecraft.client.model.*;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.entity.model.SinglePartEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 // Made with Blockbench 5.0.7
@@ -16,10 +17,12 @@ public class CaveTroll1Model<T extends CaveTroll1Entity> extends SinglePartEntit
 	private final ModelPart root;
 	private final ModelPart torso;
 	private final ModelPart neck;
+	private final TrollDigPose digPose;
 	public CaveTroll1Model(ModelPart root) {
 		this.root = root.getChild("root");
 		this.torso = this.root.getChild("torso");
 		this.neck = this.torso.getChild("neck");
+		this.digPose = new TrollDigPose(this, this.root);
 	}
 	public static TexturedModelData getTexturedModelData() {
 		ModelData modelData = new ModelData();
@@ -91,6 +94,21 @@ public class CaveTroll1Model<T extends CaveTroll1Entity> extends SinglePartEntit
 		this.updateAnimation(entity.jumpAnimationState, ModAnimations.CAVE_TROLL_1_JUMP, ageInTicks, 1f);
 		this.updateAnimation(entity.landAnimationState, ModAnimations.CAVE_TROLL_1_LAND, ageInTicks, 1f);
 		this.updateAnimation(entity.begAnimationState, ModAnimations.CAVE_TROLL_1_BEG, ageInTicks, 1f);
-		this.updateAnimation(entity.mineAnimationState, ModAnimations.CAVE_TROLL_1_MINE, ageInTicks, 1f);
+
+		entity.mineAnimationState.update(ageInTicks, 1f);
+		entity.mineAnimationState.run(state -> {
+			Entity rider = entity.getFirstPassenger();
+			float viewPitch = rider == null ? 0f : rider.getPitch(ageInTicks - entity.age);
+			this.digPose.apply(state.getTimeRunning(), Math.min(limbSwingAmount * 2.5f, 1f), viewPitch);
+		});
+	}
+
+	/** Moves the matrices to the item_right bone, in its current pose. */
+	public void moveToRightItem(MatrixStack matrices) {
+		ModelPart shoulder = this.torso.getChild("shoulder_right");
+		ModelPart elbow = shoulder.getChild("elbow_right");
+		for (ModelPart part : new ModelPart[]{this.root, this.torso, shoulder, elbow, elbow.getChild("item_right")}) {
+			part.rotate(matrices);
+		}
 	}
 }

@@ -1,7 +1,7 @@
 {
 	"format_version": "1.9.0",
 	"credit": "Made with Blockbench",
-	"parent": "trollhammer",
+	"parent": "orcsntrolls:item/trollhammer",
 	"textures": {
 		"0": "orcsntrolls:item/murynstil_trollhammer",
 		"particle": "orcsntrolls:item/murynstil_trollhammer"

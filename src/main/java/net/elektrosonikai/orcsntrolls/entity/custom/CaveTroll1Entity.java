@@ -8,9 +8,12 @@ import com.mojang.serialization.Dynamic;
 import net.elektrosonikai.orcsntrolls.entity.ModEntities;
 import net.elektrosonikai.orcsntrolls.entity.ModMemoryTypes;
 import net.elektrosonikai.orcsntrolls.entity.ai.CaveTroll1BegGoal;
+import net.elektrosonikai.orcsntrolls.entity.dig.TrollDigging;
 import net.elektrosonikai.orcsntrolls.entity.inventory.CaveTroll1ScreenHandler;
+import net.elektrosonikai.orcsntrolls.item.custom.TrollhammerItem;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.block.BlockState;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.brain.*;
 import net.minecraft.entity.ai.brain.sensor.Sensor;
@@ -56,6 +59,7 @@ import net.minecraft.util.math.intprovider.UniformIntProvider;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.EntityView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
@@ -111,7 +115,10 @@ public class CaveTroll1Entity extends AbstractHorseEntity implements ExtendedScr
     private static final TrackedData<ItemStack> SADDLE;
     private static final TrackedData<ItemStack> ARMOR;
     private static final TrackedData<ItemStack> TOOL; // your custom slot
+    private static final TrackedData<Boolean> DIGGING =
+            DataTracker.registerData(CaveTroll1Entity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private final CaveTroll1Inventory inventory = new CaveTroll1Inventory(this);
+    private final TrollDigging digging = new TrollDigging(this);
     public CaveTroll1Entity(EntityType<?  extends AbstractHorseEntity> entityType, World world) {
         super(entityType, world);
 
@@ -209,11 +216,12 @@ public class CaveTroll1Entity extends AbstractHorseEntity implements ExtendedScr
 
     @Override
     public boolean tryAttack(Entity target) {
-        if (!(target instanceof LivingEntity living)) {
+        if (!(target instanceof LivingEntity living) || this.isToolUsedByRider()) {
             return false;
         }
 
-        if (this.isTamedCustom() && this.getCustomOwner() != null && this.pendingAttackTarget == this.getCustomOwner()) {
+        // A troll that was hunting its new owner still has them as its target
+        if (!this.canTarget(living)) {
             return false;
         }
 
@@ -263,6 +271,8 @@ public class CaveTroll1Entity extends AbstractHorseEntity implements ExtendedScr
     }
 
     private boolean shouldAttack(LivingEntity entity) {
+        if (this.isToolUsedByRider()) return false;
+
         EntityType<?> entityType = entity.getType();
         if (!isTamedCustom())
         {
@@ -448,6 +458,9 @@ public class CaveTroll1Entity extends AbstractHorseEntity implements ExtendedScr
     }
 
     private void updateAnimations() {
+        // Follows the synced state, so players who did not see the troll sit down also see it sitting
+        this.sitAnimationState.setRunning(this.isSitting(), this.age);
+
         // IDLE
         if (!this.isAttacking && !this.isSitting())
         {
@@ -458,12 +471,7 @@ public class CaveTroll1Entity extends AbstractHorseEntity implements ExtendedScr
                 --this.idleAnimationCooldown;
             }
         }
-        else if (this.isSitting()) {
-            if (!this.sitAnimationState.isRunning()) {
-                this.getWorld().sendEntityStatus(this, SIT_STATUS);
-            }
-        }
-        else
+        else if (!this.isSitting())
         {
             attackAnimationState.stop();
         }
@@ -566,6 +574,11 @@ public class CaveTroll1Entity extends AbstractHorseEntity implements ExtendedScr
             this.attackAnimationCooldown--;
         }
 
+        if (!this.getWorld().isClient && !ItemStack.areEqual(this.dataTracker.get(TOOL), this.getToolStack())) {
+            this.dataTracker.set(TOOL, this.getToolStack().copy());
+        }
+        this.digging.tick();
+
         // Sync vanilla attacking flag (important!)
         this.setAttacking(this.isAttacking);
 
@@ -605,12 +618,18 @@ public class CaveTroll1Entity extends AbstractHorseEntity implements ExtendedScr
         } else {
             g = f;
         }
+        if (attacker.getToolStack().getItem() instanceof TrollhammerItem hammer) {
+            g = hammer.getTrollDamage();
+        }
 
         boolean bl = target.damage(attacker.getDamageSources().mobAttack(attacker), g);
         if (bl) {
             attacker.applyDamageEffects(attacker, target);
             if (!attacker.isBaby()) {
                 knockback(attacker, target);
+            }
+            if (attacker.getToolStack().getItem() instanceof TrollhammerItem) {
+                attacker.getToolStack().damage(1, attacker, CaveTroll1Entity::playToolBreakSound);
             }
         }
 
@@ -632,9 +651,10 @@ public class CaveTroll1Entity extends AbstractHorseEntity implements ExtendedScr
 
     @Override
     protected void fall(double heightDifference, boolean onGround, BlockState state, BlockPos landedPosition) {
+        float blocksFallen = this.fallDistance; // landing resets it
         super.fall(heightDifference, onGround, state, landedPosition);
 
-        if (onGround && heightDifference > 6.0D) {
+        if (onGround && blocksFallen > 6.0F && !this.isTouchingWater()) {
             // heavy landing feedback
             this.getWorld().playSound(
                     null,
@@ -667,6 +687,47 @@ public class CaveTroll1Entity extends AbstractHorseEntity implements ExtendedScr
         return this.isTamedCustom();
     }
 
+    /** Lets wild trolls despawn like other monsters. AnimalEntity forbids it. */
+    @Override
+    public boolean canImmediatelyDespawn(double distanceSquared) {
+        return !this.isTamedCustom();
+    }
+
+    @Override
+    protected boolean isDisallowedInPeaceful() {
+        return !this.isTamedCustom();
+    }
+
+    /** Same as HostileEntity: trolls spawn in the dark. AnimalEntity wants bright light or grass. */
+    @Override
+    public float getPathfindingFavor(BlockPos pos, WorldView world) {
+        return -world.getPhototaxisFavor(pos);
+    }
+
+    /** Vanilla horses can be mounted before they are tamed. Wild trolls cannot. */
+    @Override
+    protected void putPlayerOnBack(PlayerEntity player) {
+        if (this.isTamedCustom()) {
+            super.putPlayerOnBack(player);
+        }
+    }
+
+    @Override
+    public int getXpToDrop() {
+        return this.experiencePoints; // AnimalEntity always gives 1 to 3
+    }
+
+    /** No rearing. Horses do it when hurt or jumping, and it stops all AI for a second. */
+    @Override
+    protected boolean shouldAmbientStand() {
+        return false;
+    }
+
+    @Override
+    public boolean eatsGrass() {
+        return false;
+    }
+
     @Override
     public boolean isImmobile() {
         return super.isImmobile() || this.getBrain().hasMemoryModule(ModMemoryTypes.BEGGING) || isSitting();
@@ -684,56 +745,48 @@ public class CaveTroll1Entity extends AbstractHorseEntity implements ExtendedScr
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack stack = player.getStackInHand(hand);
 
-        if (stack.isOf(Items.COOKED_MUTTON) || stack.isOf(Items.COOKED_PORKCHOP)
-                && this.getBrain().hasMemoryModule(ModMemoryTypes.BEGGING)) {
+        boolean isFood = stack.isOf(Items.COOKED_MUTTON) || stack.isOf(Items.COOKED_PORKCHOP);
+        if (isFood && this.getWorld().isClient()) {
+            return ActionResult.CONSUME; // only the server knows what it does. This keeps the player from eating it too.
+        }
+
+        boolean feeds = isFood && this.canBeFed(stack);
+        if (isFood && !feeds && !(isTamedCustom() && player.isSneaking())) {
+            return ActionResult.PASS;
+        }
+
+        if (feeds) {
+            if (!player.getAbilities().creativeMode) {
+                stack.decrement(1);
+            }
+
             if (!isTamedCustom())
             {
-                if (this.getWorld().isClient()) {
-                    return ActionResult.CONSUME;
-                } else {
-                    if (!player.getAbilities().creativeMode) {
-                        stack.decrement(1);
-                    }
-
-                    if (!this.getWorld().isClient()) {
-                        setCustomOwner(player);
-                        setTamedCustom(true);
-                        var attr = this.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
-                        if (attr != null) {
-                            attr.setBaseValue(isTamedCustom ? 0.5F : DEFAULT_MOVEMENT_SPEED);
-                        }
-                        this.navigation.recalculatePath();
-                        this.setTarget(null);
-                        this.getWorld().sendEntityStatus(this, BEG_STOP_STATUS);
-                        this.getWorld().sendEntityStatus(this, SIT_STATUS);
-                        setSit(true);
-
-                        // Optional: clear begging memory
-                        this.getBrain().forget(ModMemoryTypes.BEGGING);
-
-                        // Optional: tame particles
-                        this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
-                    }
-
-                    return ActionResult.SUCCESS;
+                setCustomOwner(player);
+                setTamedCustom(true);
+                var attr = this.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
+                if (attr != null) {
+                    attr.setBaseValue(isTamedCustom ? 0.5F : DEFAULT_MOVEMENT_SPEED);
                 }
+                this.navigation.recalculatePath();
+                this.setTarget(null);
+                this.getWorld().sendEntityStatus(this, BEG_STOP_STATUS);
+                this.getWorld().sendEntityStatus(this, SIT_STATUS);
+                setSit(true);
+
+                // Optional: clear begging memory
+                this.getBrain().forget(ModMemoryTypes.BEGGING);
+
+                // Optional: tame particles
+                this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
             }
             else
             {
-                if (this.getWorld().isClient()) {
-                    return ActionResult.CONSUME;
-                } else {
-                    if (!player.getAbilities().creativeMode) {
-                        stack.decrement(1);
-                    }
+                this.heal(20.0F);
 
-                    this.heal(20.0F);
-
-                    this.playSound(SoundEvents.ENTITY_HORSE_EAT, 1.0F, 1.0F);
-
-                    return ActionResult.SUCCESS;
-                }
+                this.playSound(SoundEvents.ENTITY_HORSE_EAT, 1.0F, 1.0F);
             }
+            return ActionResult.SUCCESS;
         }
         else if (isTamedCustom && !this.isSaddled() && stack.getItem() == Items.SADDLE) {
             if (!player.getAbilities().creativeMode) {
@@ -743,15 +796,9 @@ public class CaveTroll1Entity extends AbstractHorseEntity implements ExtendedScr
             this.playSound(SoundEvents.ENTITY_HORSE_SADDLE, 1.0F, 1.0F);
             return ActionResult.SUCCESS;
         }
-        else if (isTamedCustom && isHorseArmor(stack)) {
-            if (!player.getAbilities().creativeMode) {
-                stack.decrement(1);
-            }
-
-            // Put armor into slot 1 (horse armor slot)
-            this.setArmorStack(stack.copyWithCount(1));
-
-            this.playSound(SoundEvents.ENTITY_HORSE_ARMOR, 0.5F, 1.0F);
+        // As on a vanilla horse, armour it already wears stays on, and the player mounts instead
+        else if (isTamedCustom && isHorseArmor(stack) && !this.hasArmorInSlot()) {
+            this.equipHorseArmor(player, stack);
 
             return ActionResult.SUCCESS;
         }
@@ -768,16 +815,58 @@ public class CaveTroll1Entity extends AbstractHorseEntity implements ExtendedScr
                 return ActionResult.SUCCESS;
             }
             else{
+                // The server may still remember input from an earlier ride, which would make a sitting troll stand up
+                player.forwardSpeed = 0.0F;
+                player.sidewaysSpeed = 0.0F;
                 player.startRiding(this); // or use custom ride logic
                 return ActionResult.SUCCESS;
             }
         }
 
-        if (stack.getItem() == Items.COOKED_PORKCHOP || stack.getItem() == Items.COOKED_MUTTON) {
+        if (isFood) {
             return ActionResult.PASS;
         }
 
+        // Vanilla would put it on. Like a wild horse, a wild troll refuses. Clients get here for tamed trolls too.
+        if (!isTamedCustom() && isHorseArmor(stack)) {
+            if (!this.getWorld().isClient()) {
+                this.playAngrySound();
+            }
+            return ActionResult.success(this.getWorld().isClient());
+        }
+
         return super.interactMob(player, hand);
+    }
+
+    /** Food tames a begging wild troll and heals a hurt tamed one. Otherwise it must not be used up. */
+    private boolean canBeFed(ItemStack food) {
+        boolean begging = this.getBrain().hasMemoryModule(ModMemoryTypes.BEGGING);
+        if (!isTamedCustom()) {
+            return begging;
+        }
+        return this.getHealth() < this.getMaxHealth() && (begging || food.isOf(Items.COOKED_MUTTON));
+    }
+
+    /** A sitting troll stands up as soon as its rider steers it. */
+    @Override
+    protected void tickControlled(PlayerEntity controllingPlayer, Vec3d movementInput) {
+        if (movementInput.horizontalLengthSquared() > 0.0) {
+            this.standUp();
+        }
+        super.tickControlled(controllingPlayer, movementInput);
+    }
+
+    @Override
+    public void startJumping(int height) {
+        this.standUp();
+        super.startJumping(height);
+    }
+
+    private void standUp() {
+        if (!this.getWorld().isClient && this.isSitting()) {
+            this.setSit(false);
+            this.getWorld().sendEntityStatus(this, SIT_STOP_STATUS);
+        }
     }
 
     public void setSit(boolean sitting) {
@@ -808,6 +897,7 @@ public class CaveTroll1Entity extends AbstractHorseEntity implements ExtendedScr
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
+        this.setEatingGrass(false); // a troll saved by an older version while eating would never stop
         this.dataTracker.set(SITTING, nbt.getBoolean("isSitting"));
         setToolStack(ItemStack.fromNbt(nbt.getCompound("ToolItem")));
         if (nbt.contains("ArmorItem", 10)) {
@@ -840,6 +930,7 @@ public class CaveTroll1Entity extends AbstractHorseEntity implements ExtendedScr
         this.dataTracker.startTracking(SADDLE, ItemStack.EMPTY);
         this.dataTracker.startTracking(ARMOR, ItemStack.EMPTY);
         this.dataTracker.startTracking(TOOL, ItemStack.EMPTY);
+        this.dataTracker.startTracking(DIGGING, false);
     }
 
     public boolean isTamedCustom()
@@ -951,8 +1042,38 @@ public class CaveTroll1Entity extends AbstractHorseEntity implements ExtendedScr
     public void setToolStack(ItemStack stack) {
         inventory.setStack(CaveTroll1Inventory.SLOT_TOOL, stack);
 
-        this.equipStack(EquipmentSlot.MAINHAND, stack);
-        this.setEquipmentDropChance(EquipmentSlot.MAINHAND, 1.0F);
+        // Older versions also held it in the main hand and saved that copy, so a dying troll dropped it twice
+        this.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+    }
+
+    /** The tool as clients know it. Their own inventory is only filled while the troll's screen is open. */
+    public ItemStack getSyncedTool() {
+        return this.dataTracker.get(TOOL);
+    }
+
+    public boolean canEquipTool(ItemStack stack) {
+        return stack.isEmpty() || stack.getItem() instanceof TrollhammerItem;
+    }
+
+    /** A rider decides what the trollhammer does, so the troll does not attack on its own. */
+    private boolean isToolUsedByRider() {
+        return this.getToolStack().getItem() instanceof TrollhammerItem && this.getFirstPassenger() instanceof PlayerEntity;
+    }
+
+    public void playToolBreakSound() {
+        this.playSound(SoundEvents.ENTITY_ITEM_BREAK, 1.0F, 0.8F);
+    }
+
+    public TrollDigging getDigging() {
+        return this.digging;
+    }
+
+    public boolean isDigging() {
+        return this.dataTracker.get(DIGGING);
+    }
+
+    public void setDigging(boolean digging) {
+        this.dataTracker.set(DIGGING, digging);
     }
 
     // Access to full inventory if needed
@@ -962,7 +1083,7 @@ public class CaveTroll1Entity extends AbstractHorseEntity implements ExtendedScr
 
     @Override
     public void openInventory(PlayerEntity player) {
-        if (!this.getWorld().isClient && this.hasPassenger(player)) {
+        if (!this.getWorld().isClient && this.isTamedCustom() && this.hasPassenger(player)) {
             player.openHandledScreen(this);
         }
     }
@@ -1091,13 +1212,14 @@ public class CaveTroll1Entity extends AbstractHorseEntity implements ExtendedScr
     }
 
     @Override
-    protected void dropEquipment(DamageSource source, int lootingMultiplier, boolean allowDrops) {
-        super.dropEquipment(source, lootingMultiplier, allowDrops);
+    protected void dropInventory() {
+        super.dropInventory(); // saddle and armour
 
         ItemStack tool = inventory.getStack(CaveTroll1Inventory.SLOT_TOOL);
-        if (!tool.isEmpty()) {
+        if (!tool.isEmpty() && !EnchantmentHelper.hasVanishingCurse(tool)) {
             this.dropStack(tool);
         }
+        inventory.setStack(CaveTroll1Inventory.SLOT_TOOL, ItemStack.EMPTY); // or an open screen could still take it
     }
 
     public class CaveTroll1Inventory implements Inventory {
@@ -1147,8 +1269,9 @@ public class CaveTroll1Entity extends AbstractHorseEntity implements ExtendedScr
             if (toolStack.isEmpty()) {
                 return ItemStack.EMPTY;
             } else {
+                ItemStack removed = this.toolStack;
                 this.toolStack = ItemStack.EMPTY;
-                return toolStack;
+                return removed;
             }
         }
 

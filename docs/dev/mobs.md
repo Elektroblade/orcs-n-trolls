@@ -15,7 +15,7 @@ The orc soldier and uruk use the pattern in [architecture.md](architecture.md#ti
 | Knockback / resistance | 0.3 / 0.1 | 0.4 / 0.3 | 1.05 / 0.8 | none |
 | Attack ticks (hit / total) | 9 / 20 | 17 / 28 | 24 / 40 | vanilla, every 20 |
 | Burns in daylight | Yes | No | Yes, unless wearing horse armour | No |
-| Experience | 6 | 10 | 1 to 3 | 1 to 3 |
+| Experience | 6 | 10 | 15 | 1 to 3 |
 
 None of them has a loot table, so they drop no items of their own.
 
@@ -57,11 +57,15 @@ Only the [tower](world-and-items.md#blackstone-tower) spawns mobs naturally: orc
 its spawners. Porcupines do not spawn yet.
 
 No mob registers a vanilla `SpawnRestriction`, so there is no rule about solid ground or darkness. The only light check
-left is the one inherited from the parent class, and it works in opposite ways:
+left is `PathAwareEntity.canSpawn`, which needs `getPathfindingFavor` to be 0 or more:
 
-| Mob | Inherited from | Can spawn at |
+| Mob | `getPathfindingFavor` from | Can spawn at |
 | --- | --- | --- |
 | Orc soldier | `HostileEntity` | Light 11 or lower |
-| Cave troll | `AnimalEntity` | Light 12 or higher, or on a grass block |
+| Cave troll | `CaveTroll1Entity`, same as `HostileEntity` | Light 11 or lower |
 
-A cave troll should therefore not appear inside a dark tower. See [known-issues.md](known-issues.md#cave-troll).
+The troll needs its own version because `AnimalEntity` wants light 12 or higher, or a grass block.
+
+**Mid-air spawns:** on a test server, about 9 in 10 natural spawns in a generated tower had no solid block right below them,
+for trolls and orc soldiers alike. Mob limits were not part of that test. A `SpawnRestriction` with `ON_GROUND` would stop
+it. The user decided on 2026-12-31 to leave it as it is for cave trolls.
