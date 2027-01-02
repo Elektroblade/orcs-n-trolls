@@ -3,6 +3,7 @@
 ## Plan
 
 - Chief Lieutenant Gorthir is the boss at the top of the tower.
+- Two [nebzul riding fell beasts](nebzul-and-fell-beasts.md) are among its mobs.
 - The tower will spawn in rings around the world origin, similar to vanilla strongholds.
 - The switch to rings happens shortly before the mod is ready for use, not now.
 
@@ -10,6 +11,7 @@
 
 - The tower generates, but with dense random placement (`spacing` 8, `separation` 5), which makes it easy to find while testing.
 - Neither Gorthir nor his flaming eye is in any tower piece, so he has to be summoned.
+- Nebzul and fell beasts do not exist yet.
 
 ## Switching to rings
 

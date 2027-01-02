@@ -20,7 +20,7 @@ Up close he alternates between two combos. From further away he fires a laser.
 - He turns to face you as a combo starts, then stays locked in that direction. Step to the side to avoid the hits.
 - Each hit deals 6.5 to 18.5 damage on Normal, before armour. It is less on Easy and more on Hard.
 - Fire and lava do not hurt him, and he shrugs off most knockback.
-- Orcs, uruks and cave trolls attack him too, and he runs from wolves.
+- Orcs, uruks and cave trolls attack him too. So do wolves, and he runs from them.
 - He does not despawn when you leave. Switching to Peaceful removes him.
 
 ### The laser

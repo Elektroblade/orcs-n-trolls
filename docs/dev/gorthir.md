@@ -50,6 +50,8 @@ All his goals but one are inherited. Vanilla adds the melee goal itself, in the 
 He targets whoever hurt him, then players, then piglins, iron golems and baby turtles on land.
 His follow range is the vanilla default of 16 blocks.
 
+Vanilla wolves target every `AbstractSkeletonEntity`, so they attack him on sight. A change is [planned](planned-fixes.md#gorthir-and-his-allies).
+
 ## Combos
 
 | | `melee1` | `melee2` | `spark1` |

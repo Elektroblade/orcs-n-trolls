@@ -41,6 +41,7 @@ Some have a solution written down in [planned-fixes.md](planned-fixes.md).
 - `INVUL_TIMER` does not make him invulnerable, because `damage` never checks it. Vanilla `WitherEntity.damage` does.
 - If the world is saved after the eye spawned him but before it disappeared, the eye can stay behind and never spawn him again.
 - He runs away from wolves, and avoids sunlight. Both goals come from vanilla skeletons.
+- Wolves, wild or tamed, attack him on sight, because vanilla wolves hunt every `AbstractSkeletonEntity`.
 - **The eye's forming animation can be wrong.** `FORMING_START_TICK` holds the server's age for the eye, but the renderer
   compares it with the client's own count. They differ if the player arrived after the eye appeared, or reloaded the world.
 

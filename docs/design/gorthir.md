@@ -1,6 +1,7 @@
 # Chief Lieutenant Gorthir
 
-The boss at the top of the [blackstone tower](blackstone-tower.md).
+The boss at the top of the [blackstone tower](blackstone-tower.md). The tower's other mobs are to be his allies, and he will not
+fear wolves: see [who fights whom](mob-relations.md).
 
 ## Attack combos
 
